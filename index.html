@@ -3387,7 +3387,7 @@ function acadProg() { const ps = acadProgs(); return (ps.find(e => e.id === acad
 function boardProg() { return crewScope === 'academy' ? acadProg() : crewScope; }
 function crewTabs() {
   const p = currentPlayer, progs = acadProgs(), t = (k, l) => `<button class="${crewScope === k ? 'sel' : ''}" onclick="crewScope='${k}';renderCrew()">${l}</button>`;
-  let h = `<div class="crew-tabs">${t('crew','MY CREW')}${t('squads','SQUADS')}${progs.length ? t('academy','ACADEMY') : ''}${t('challenges','🏆')}</div>`;
+  let h = `<div class="crew-tabs">${(players || []).length > 1 ? t('crew','FAMILY') : ''}${t('squads','SQUADS')}${progs.length ? t('academy','ACADEMY') : ''}${t('challenges','🏆')}</div>`;
   if (crewScope === 'academy' && progs.length > 1) h += `<div class="crew-tabs sub">${progs.map(e => { const c = (((p.orgs || {})[e.id] || {}).brand || {}).accent || '#2dd4bf';
     return `<button class="${acadProg() === e.id ? 'sel' : ''}" style="--tabc:${c}" onclick="acadSel='${e.id}';renderCrew()">${esc(progLabel(p, e.id))}</button>`; }).join('')}</div>`;
   return h;
@@ -3424,16 +3424,16 @@ function renderCrew() {
   const wk = crewMode === 'week', left = 6 - dayIdxThisWeek();
   const ss = seasonOf(), sDay = ss.start ? dnum(localDate()) - dnum(ss.start) + 1 : 7, ups = crewRankUps(roster);
   roster = roster.map(p => ({...p, score: wk ? weekXP(p.id) : seasonXP(p.id)}));
-  roster = roster.concat(paceBots().map(b => ({...b, score: b.rate*(wk ? dayIdxThisWeek()+1 : sDay)})));
   roster.sort((a,b)=>b.score-a.score);
   empty.style.display = 'none';
+  if (crewScope === 'crew' && !((players || []).length > 1)) crewScope = acadProgs().length ? 'academy' : 'squads';
   const tabs = crewTabs();
   if (crewScope === 'challenges') return renderChallenges(tabs);
   if (crewScope === 'squads') return renderSquads(tabs);
   if (crewScope === 'academy' && acadProg()) return renderBoard(tabs);
   if (crewScope !== 'crew') crewScope = 'crew';
   list.innerHTML = tabs + `<div class="crew-toggle"><button class="${wk?'sel':''}" onclick="crewMode='week';renderCrew()">THIS WEEK</button><button class="${wk?'':'sel'}" onclick="crewMode='season';renderCrew()">${ss.n ? 'SEASON '+ss.n : 'PRESEASON'}</button></div>${ups.map(u=>`<div class="rankups">⬆ ${u.p.name} made <span style="color:${u.r.color}">${u.r.name}</span> today</div>`).join('')}
-    <div style="font-size:11px;color:var(--sub);margin:-2px 0 12px">${wk ? `Weekly XP · resets Monday${left?` · ${left} day${left===1?'':'s'} left`:' · last day!'} ` : ''}🤖 Pace bots train the same amount every day.</div>`;
+    <div style="font-size:11px;color:var(--sub);margin:-2px 0 12px">${wk ? `Weekly XP · resets Monday${left?` · ${left} day${left===1?'':'s'} left`:' · last day!'} ` : ''}</div>`;
   const colors = {};
   roster.forEach((p,i) => {
     const color = p.color || colors[p.id] || '#4fc3f7';
