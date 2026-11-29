@@ -40,6 +40,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);fon
 .hw-bat{position:absolute;font-size:18px;opacity:.4;animation:hwFly linear infinite}
 @keyframes hwFly{0%{transform:translate(-40px,0)}25%{transform:translate(28vw,-14px)}50%{transform:translate(55vw,8px)}75%{transform:translate(80vw,-10px)}100%{transform:translate(110vw,0)}}
 .hw-glow{position:absolute;left:0;right:0;bottom:0;height:35vh;background:radial-gradient(ellipse at 50% 120%,#f9731633,transparent 70%)}
+.prof-more{margin:0 16px 12px;border:1px solid var(--border);border-radius:14px;background:var(--bg2)}.prof-more>summary{list-style:none;cursor:pointer;padding:14px 16px;font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--sub)}.prof-more>summary::-webkit-details-marker{display:none}.prof-more>summary::after{content:"›";float:right;transition:transform .2s}.prof-more[open]>summary::after{transform:rotate(90deg)}.prof-more>.path-card,.prof-more>.badges-card{margin-left:8px;margin-right:8px}
 .hw-banner{background:linear-gradient(90deg,#3b0764,#7c2d12);border:1px solid #f9731666;border-radius:12px;padding:10px 14px;font-size:13px;color:#fed7aa}
 .hw-banner b{color:#fb923c}
 body.hw .confetti.hw-e{width:auto;height:auto;background:none!important;font-size:22px}
@@ -1611,13 +1612,6 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
         <div class="profile-champ" id="profileChamp" style="display:none"></div>
         <div class="profile-juggle-pb" id="statJugglePb" style="display:none"></div>
       </div>
-      <div class="path-card" id="pathCard"></div>
-      <div class="unlock-card" id="unlockCard" style="margin:0 16px 12px"></div>
-      <div id="pushLineKid" style="margin:0 16px 6px"></div>
-      <div id="parentLinkKid" style="margin:0 16px 6px"></div>
-      <div id="kidPinCard" style="margin:0 16px 6px"></div>
-      <div id="kidJoinCard" style="margin:0 16px 6px"></div>
-      <button class="tour-replay" onclick="startTour('kid',1)">❓ Replay the app tour</button>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">STREAK</div></div>
         <div class="stat-card"><div class="stat-val" id="statTouches">0K</div><div class="stat-lbl">TOUCHES</div></div>
@@ -1630,13 +1624,26 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
       </div>
       <div class="reward-card" id="rewardPick" style="display:none"></div>
       <div class="badges-card" id="goalsCard" style="display:none"></div>
+      <div class="unlock-card" id="unlockCard" style="margin:0 16px 12px"></div>
       <div class="badges-card" id="gamesCard" style="display:none"></div>
       <div class="badges-card" id="speedCard"></div>
-      <div class="badges-card" id="trophyCard"></div>
-      <div class="badges-card">
-        <div class="badges-title">BADGES</div>
-        <div class="badges-grid" id="badgesGrid"></div>
-      </div>
+      <details class="prof-more">
+        <summary>🏆 SEASON PATH · TROPHIES · BADGES</summary>
+        <div class="path-card" id="pathCard"></div>
+        <div class="badges-card" id="trophyCard"></div>
+        <div class="badges-card">
+          <div class="badges-title">BADGES</div>
+          <div class="badges-grid" id="badgesGrid"></div>
+        </div>
+      </details>
+      <div id="parentLinkKid" style="margin:0 16px 6px"></div>
+      <details class="prof-more">
+        <summary>⚙️ SETTINGS · PIN · TEAMS · TOUR</summary>
+        <div id="pushLineKid" style="margin:0 16px 6px"></div>
+        <div id="kidPinCard" style="margin:0 16px 6px"></div>
+        <div id="kidJoinCard" style="margin:0 16px 6px"></div>
+        <button class="tour-replay" onclick="startTour('kid',1)">❓ Replay the app tour</button>
+      </details>
     </div>
 
     <!-- SKILLS -->
@@ -5298,12 +5305,12 @@ function epaWeek(wk) { return wk.filter(d => PROGRAMS.epa.days.includes(wdOf(d))
 
 // Coach plans (this week + next), fetched for enrolled kids
 let plansAt = 0;
-function planToday(p) { const wk = weekDates(0)[0]; return (p.plans || []).find(x => x.week_start === wk) || null; }
+function planToday(p) { const wk = weekDates(0)[0]; return (p.plans || jget(`sfc_plans_${p.id}`, [])).find(x => x.week_start === wk) || null; }
 let plansFor = null;
 async function loadPlans() {
   const p = currentPlayer; if (!p || !(p.programs||[]).length || !deviceToken() || (plansFor === p.id && Date.now() - plansAt < 5 * 60e3)) return;
   plansAt = Date.now(); plansFor = p.id;
-  try { p.plans = await rpc('sfc_player_plans', {p_token:deviceToken(), p_player:p.id}) || []; localStorage.setItem('sfc_player', JSON.stringify(p)); renderEPA(); renderToday(); renderProgToday(); planAnnounce(p); } catch(e) {}
+  try { p.plans = await rpc('sfc_player_plans', {p_token:deviceToken(), p_player:p.id}) || []; localStorage.setItem(`sfc_plans_${p.id}`, JSON.stringify(p.plans)); localStorage.setItem('sfc_player', JSON.stringify(p)); renderEPA(); renderToday(); renderProgToday(); planAnnounce(p); } catch(e) {}
   try { const x = await rpc('sfc_player_extras', {p_token:deviceToken(), p_player:p.id}) || {}; localStorage.setItem('sfc_media', JSON.stringify(x.media || {})); p.idps = x.idp || {}; p.idp = p.idps.epa || Object.values(p.idps)[0] || null; p.orgs = x.orgs || {}; p.days = x.days || []; p.lessons = x.lessons || [];
     localStorage.setItem('sfc_player', JSON.stringify(p)); localStorage.setItem(`sfc_playerdata_${p.id}`, JSON.stringify(p)); renderEPA(); renderCoaches(); renderMyWeek(); renderProgToday(); } catch(e) {}
 }
