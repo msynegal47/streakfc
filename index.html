@@ -3003,6 +3003,26 @@ function cycleDay(d) {
   if (deviceToken()) callOrQueue('sfc_player_schedule', args); else if (currentUser) rpc('sfc_player_schedule', args).catch(() => {});
 }
 // Program day on Home: one slim row, the full card lives in TEAMS
+// Named coach plan (e.g. a break challenge): callout on Home + one-time intro popup
+function planCallout(p, today) {
+  const pl = planToday(p), dn = pl && pl.focus ? (pl.days || {})[String(wdOf(today))] : null; if (!dn) return '';
+  const dr = (pl.drills || []).filter(k => SKILLS[k]), left = dr.filter(k => !drillDoneWeek(p, k));
+  return `<div class="pt-top"><div><div class="pt-h" style="color:#2de0ea">🏁 ${esc(pl.focus.toUpperCase())}</div><div class="pt-sub">Today: ${esc(dn)}</div></div><a class="pt-more" onclick="switchTab('teams')">OPEN ›</a></div>
+    ${dr.length ? `<button class="pt-btn" style="width:100%;margin-top:8px" onclick="startCustom(${JSON.stringify(left.length ? left : dr).replace(/"/g, '&quot;')},'coach')">▶ ${left.length ? `COACH DRILLS · ${left.length} LEFT` : 'COACH DRILLS · GO AGAIN'}</button>` : ''}`;
+}
+function planAnnounce(p) {
+  const pl = planToday(p); if (!pl || !pl.focus || !Object.keys(pl.days || {}).length) return;
+  const key = `sfc_planseen_${p.id}_${pl.week_start}_${pl.focus}`; if (localStorage.getItem(key) || document.querySelector('.modal-overlay.open')) return;
+  localStorage.setItem(key, '1');
+  const D = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], days = Object.keys(pl.days).sort((a, b) => ((+a + 6) % 7) - ((+b + 6) % 7)), dr = (pl.drills || []).filter(k => SKILLS[k]);
+  epaDraft = {kind:'announce'};
+  document.getElementById('epaBody').innerHTML = `${pl.note ? `<div style="margin-bottom:12px">${esc(pl.note)}</div>` : ''}
+    <div class="epa-plan">${days.map(d => `<div>📅 <b>${D[+d]}:</b> ${esc(pl.days[d])}</div>`).join('')}${pl.touches ? `<div style="margin-top:6px"><b>${pl.touches.toLocaleString()}</b> touches a day</div>` : ''}
+    ${dr.length ? `<div class="epa-plan-h" style="margin-top:10px">COACH DRILLS</div><div class="epa-drills">${dr.map(k => `<span>${esc(SKILLS[k].name)}</span>`).join('')}</div>` : ''}</div>
+    <button class="epa-btn" style="margin-top:12px" onclick="closeModal('epaModal');switchTab('teams')">LET'S GO 🔥</button>`;
+  openEpaModal(pl.focus, 'New from your coach. Find it any time in Teams.');
+  document.getElementById('epaSave').style.display = 'none';
+}
 function renderProgToday() {
   const p = currentPlayer, el = document.getElementById('progToday'); if (!p || !el) return;
   const today = localDate(), pr = progDaysOn(p, today), es = epaState(p), L = epaLog(p.id), T = L[today] || {}, miss = es && es.kind !== 'offseason' ? missedEpa(p)[0] : null;
@@ -3010,10 +3030,11 @@ function renderProgToday() {
   const dueBtn = due ? `<button class="pt-btn due" style="width:100%;margin-top:8px" onclick="openForm('journal')">📝 EPA WEEKLY JOURNAL · ${dow === 0 ? 'DUE TODAY' : 'DUE SUNDAY'} +${JOURNAL_XP}</button>` : '';
   const hwOpen = openHomework(p), hwBtn = '', hwEl = document.getElementById('hwRow');
   if (hwEl) hwEl.innerHTML = hwOpen.map(h => `<button class="hw-btn" style="--c:${(h.brand||{}).accent || '#a78bfa'}" onclick="switchTab('teams')"><b>📋 ${esc((h.short || h.org_name || '').toUpperCase())} HOMEWORK</b><span>${esc(h.hw)}</span></button>`).join('');
-  if (!pr.length && !miss && !due) { el.innerHTML = hwBtn ? `<div class="prog-today">${hwBtn}</div>` : ''; return; }
+  const chal = planCallout(p, today);
+  if (!pr.length && !miss && !due) { el.innerHTML = chal ? `<div class="prog-today" style="border-color:#2de0ea88">${chal}</div>` : hwBtn ? `<div class="prog-today">${hwBtn}</div>` : ''; return; }
   const epa = pr.find(x => x.id === 'epa'), c = (pr[0] || {color:'#2dd4bf'}).color;
   const acts = epa ? (T.epa ? `<span class="pt-done">✓ EPA logged</span>` : `${T.ready ? '<span class="pt-done">✓ Checked in</span>' : `<button class="pt-btn ghost" onclick="openCheckin()">🚌 CHECK IN</button>`}<button class="pt-btn" onclick="openEpaLog()">🏟 LOG EPA +${EPA_XP}</button>`) : '';
-  el.innerHTML = `<div class="prog-today" style="border-color:${c}88">
+  el.innerHTML = `<div class="prog-today" style="border-color:${c}88">${chal}
     ${pr.length ? `<div class="pt-top"><div><div class="pt-h" style="color:${c}">${epa ? '<img class="epa-crest" src="/brand/msa-shield.png" alt="">' : '🏟'} ${pr.map(x => x.label).join(' + ')} TODAY</div><div class="pt-sub">${epa ? 'MSA East · ' + PROGRAMS.epa.mins + ' min' : ''}</div></div><a class="pt-more" onclick="switchTab('teams')">TEAMS ›</a></div><div class="pt-acts">${acts}</div>` : ''}
     ${!pr.length && due ? `<div class="pt-top"><div class="pt-h" style="color:#2dd4bf"><img class="epa-crest" src="/brand/msa-shield.png" alt=""> MSA EPA</div><a class="pt-more" onclick="switchTab('teams')">TEAMS ›</a></div>` : ''}${dueBtn}
     ${miss ? `<button class="pt-btn ghost" style="width:100%;margin-top:8px" onclick="openEpaLog('${miss}')">⏪ Forgot ${DAY_NAMES[wdOf(miss)]}'s EPA? Log it +${EPA_XP} XP</button>` : ''}${hwBtn}</div>`;
@@ -5282,7 +5303,7 @@ let plansFor = null;
 async function loadPlans() {
   const p = currentPlayer; if (!p || !(p.programs||[]).length || !deviceToken() || (plansFor === p.id && Date.now() - plansAt < 5 * 60e3)) return;
   plansAt = Date.now(); plansFor = p.id;
-  try { p.plans = await rpc('sfc_player_plans', {p_token:deviceToken(), p_player:p.id}) || []; localStorage.setItem('sfc_player', JSON.stringify(p)); renderEPA(); renderToday(); } catch(e) {}
+  try { p.plans = await rpc('sfc_player_plans', {p_token:deviceToken(), p_player:p.id}) || []; localStorage.setItem('sfc_player', JSON.stringify(p)); renderEPA(); renderToday(); renderProgToday(); planAnnounce(p); } catch(e) {}
   try { const x = await rpc('sfc_player_extras', {p_token:deviceToken(), p_player:p.id}) || {}; localStorage.setItem('sfc_media', JSON.stringify(x.media || {})); p.idps = x.idp || {}; p.idp = p.idps.epa || Object.values(p.idps)[0] || null; p.orgs = x.orgs || {}; p.days = x.days || []; p.lessons = x.lessons || [];
     localStorage.setItem('sfc_player', JSON.stringify(p)); localStorage.setItem(`sfc_playerdata_${p.id}`, JSON.stringify(p)); renderEPA(); renderCoaches(); renderMyWeek(); renderProgToday(); } catch(e) {}
 }
@@ -5337,7 +5358,7 @@ function esc(s) { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<
 
 // Modals
 let epaDraft = null;
-function openEpaModal(title, sub) { document.getElementById('epaTitle').textContent = title; document.getElementById('epaSub').textContent = sub; document.getElementById('epaModal').classList.add('open'); }
+function openEpaModal(title, sub) { document.getElementById('epaSave').style.display = ''; document.getElementById('epaTitle').textContent = title; document.getElementById('epaSub').textContent = sub; document.getElementById('epaModal').classList.add('open'); }
 // EPA days in the last 2 days that weren't logged. Backfill earns XP but never touches the streak.
 function missedEpa(p) { const L = epaLog(p.id), P = PROGRAMS.epa; return [1,2].map(n => { const x = new Date(); x.setDate(x.getDate() - n); return localDate(x); }).filter(d => d >= P.start && d <= P.end && P.days.includes(wdOf(d)) && !epaOff(d) && !(L[d] && L[d].epa)); }
 function openEpaLog(date) {
