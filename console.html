@@ -1371,18 +1371,36 @@ function epaToday() {
   return `<div class="brief-top"><div><div class="muted small" style="letter-spacing:1.5px;font-weight:800">${live ? 'TODAY' : 'LAST SESSION'} · ${fmtDay(ds).toUpperCase()}</div><div style="font-size:26px;font-weight:900">${inN}<span class="muted" style="font-size:16px">/${E.length} checked in</span> · <span style="color:${F.length?'var(--amber)':'var(--green)'}">${F.length} flag${F.length===1?'':'s'}</span></div></div>
       <div class="legend">🚌 checked in on the way · ✅ logged session · ${ENERGY_I.slice(1).join('')} energy · 💪👍😬🤕🚑 body</div></div>
     ${F.length ? `<div class="card" style="border-color:#f59e0b66"><div class="card-h" style="color:var(--amber)">⚠ GO EASY / CHECK IN WITH</div>${F.map(x => `<div class="feed-row click" onclick="openKid('${x.p.id}')"><b style="width:150px">${esc(x.p.nickname)}</b><span style="flex:1">${x.flags.map(f => `<span class="chip c-amber">${esc(f)}</span>`).join(' ')}</span><span class="muted small">${(epaOf(x.p).group||'').toUpperCase()}</span></div>`).join('')}</div>` : ''}
-    <div class="grid2">${planHTML(plan, ds, live ? "TODAY'S PLAN" : 'LAST PLAN')}${planHTML(np, nxt, 'NEXT SESSION')}</div>
-    ${planAhead(nxt)}
+    ${live ? planHTML(plan, ds, "TODAY'S PLAN") : ''}
+    ${planAhead()}
+    ${gamesRecent()}
     ${['younger','older'].map(g => { const G = grp(g); return G.length ? `<div class="card"><div class="card-h">${g.toUpperCase()} · ${G.filter(x => x.r || x.ep).length}/${G.length} IN</div><div class="br-grid">${G.sort((a,b) => (b.flags.length - a.flags.length) || ((b.r||b.ep?1:0) - (a.r||a.ep?1:0))).map(tile).join('')}</div></div>` : ''; }).join('')}`;
 }
-// Upcoming EPA days (3 weeks) with plan status, one click to plan any of them
-function planAhead(from) {
-  const out = []; let d = new Date(from + 'T12:00:00'); d.setDate(d.getDate() + 1);
-  for (let i = 0; i < 28 && out.length < 9; i++) { const ds = localDate(d); if (isEpaDay(ds)) out.push(ds); d.setDate(d.getDate() + 1); }
-  if (!out.length) return '';
-  const n = out.filter(ds => (D.days||{})[ds]).length;
-  return `<div class="card"><div class="card-h">PLAN AHEAD · NEXT 3 WEEKS <span class="legend">${n}/${out.length} planned · click any day · or use the Calendar tab for later months</span></div>
-    <div class="br-grid">${out.map(ds => { const p = (D.days||{})[ds]; return `<div class="br-kid ${p ? 'in' : ''}" style="opacity:1" onclick="openDayPlan('${ds}')"><b>${fmtDay(ds)}</b><span>${p ? (FOCUS[p.theme] ? FOCUS[p.theme].ico + ' ' : '') + esc(p.title || 'Planned') : '<i style="color:var(--accent)">+ plan</i>'}</span></div>`; }).join('')}</div></div>`;
+// Games logged by EPA players in the last 7 days, right on Today
+function gamesRecent() {
+  const lo = daysAgo(7), G = enrolled().flatMap(p => p.sess.filter(x => x.mode === 'game' && x.date >= lo).map(x => ({p, d:x.date, g:((x.rounds||[])[0]||{}).game || {}}))).sort((a, b) => b.d.localeCompare(a.d));
+  if (!G.length) return '';
+  return `<div class="card"><div class="card-h">⚽ GAMES · LAST 7 DAYS <span class="legend">${G.length} logged · click for the full form</span></div>${G.map(x => { const hurt = (x.g.hurt||[]).length || x.g.body === 'Sore' || x.g.body === 'Hurt';
+    return `<div class="feed-row click" onclick="openKid('${x.p.id}')"><b style="width:130px">${esc(x.p.nickname)}</b><span class="muted small" style="width:70px">${fmtDay(x.d)}</span><span style="flex:1">${x.g.mins ? esc(x.g.mins) + ' min' : ''}${x.g.rate ? ' · rated ' + x.g.rate + '/10' : ''}${x.g.well ? ' · <i>' + esc(x.g.well) + '</i>' : ''}</span>${hurt ? `<span class="chip c-amber">${esc(x.g.body || 'Sore')}${(x.g.hurt||[]).length ? ': ' + esc(x.g.hurt.join(', ')) : ''}</span>` : ''}</div>`; }).join('')}</div>`;
+}
+// Plan by week: EPA days (Tue/Wed/Thu) + one homework slot for the off days, this week + next 2. Breaks follow the school calendar.
+function planAhead() {
+  const t = new Date(daysAhead(1) + 'T12:00:00'); t.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  const add = (base, n) => { const d = new Date(base + 'T12:00:00'); d.setDate(d.getDate() + n); return localDate(d); };
+  const mon0 = localDate(t), DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const weeks = [0, 1, 2].map(w => add(mon0, w * 7));
+  const row = mon => {
+    const epa = PROGRAMS.epa.days.map(wd => add(mon, (wd + 6) % 7)).sort();
+    const tiles = epa.map(ds => { const off = epaOff(ds), p = (D.days||{})[ds];
+      if (off || ds < PROGRAMS.epa.start || ds > PROGRAMS.epa.end) return `<div class="br-kid" style="opacity:.55"><b>${fmtDay(ds)}</b><span><i>OFF${off ? ' · ' + esc(off[2]) : ''}</i></span></div>`;
+      return `<div class="br-kid ${p ? 'in' : ''}" style="opacity:1" onclick="openDayPlan('${ds}')"><b>${fmtDay(ds)}</b><span>${p ? (FOCUS[p.theme] ? FOCUS[p.theme].ico + ' ' : '') + esc(p.title || 'Planned') : '<i style="color:var(--accent)">+ plan session</i>'}</span></div>`; }).join('');
+    const hw = (D.plans||[]).find(x => x.week_start === mon), offN = 7 - epa.filter(ds => !epaOff(ds)).length;
+    const hwTile = `<div class="br-kid ${hw ? 'in' : ''}" style="opacity:1;border-style:${hw ? 'solid' : 'dashed'}" onclick="openPlan(${hw ? `'${hw.id}'` : 'null'},'${mon}')"><b>🏠 Off-day homework</b><span>${hw ? esc(hw.focus || 'Set') + (hw.touches ? ' · ' + hw.touches + '/day' : '') + (hw.drills && hw.drills.length ? ' · ' + hw.drills.length + ' drills' : '') : `<i style="color:var(--accent)">+ assign for ${offN} off days</i>`}</span></div>`;
+    const anyOff = epa.some(ds => epaOff(ds));
+    return `<div style="margin-bottom:14px"><div class="muted small" style="font-weight:800;letter-spacing:1.5px;margin-bottom:6px">WEEK OF ${fmtDay(mon).replace(/^\w+, /, '').toUpperCase()}${anyOff ? ' · <span style="color:var(--amber)">SCHOOL BREAK</span>' : ''}</div><div class="br-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${tiles}${hwTile}</div></div>`;
+  };
+  const tot = weeks.flatMap(m => PROGRAMS.epa.days.map(wd => add(m, (wd + 6) % 7))).filter(ds => isEpaDay(ds)), n = tot.filter(ds => (D.days||{})[ds]).length;
+  return `<div class="card"><div class="card-h">PLAN BY WEEK <span class="legend">${n}/${tot.length} sessions planned · homework covers the off days</span></div>${weeks.map(row).join('')}</div>`;
 }
 // EPA scorecard: what the player entered, as numbers + words. Last 3 weeks of EPA days + last 2 journals.
 const EN_W = ['','drained','low','okay','good','full'];
