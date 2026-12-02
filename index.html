@@ -4612,7 +4612,7 @@ function sessionXP(p, items, mode) {
 }
 // Touch limiter: credit at most 2x a hustle day's goal per day, so nobody can pump 5K to true up a week
 function touchCap(p) { return Math.max(1500, goalFor('hustle', p) * 2); }
-function capTouches(p, touches, date) { const h = jget(`sfc_history_${p.id}`, {}), have = h[date || localDate()] || 0; return Math.max(0, Math.min(touches, touchCap(p) - have)); }
+function capTouches(p, touches, date) { const h = jget(`sfc_history_${p.id}`, {}), have = h[date || localDate()] || 0; return Math.round(Math.max(0, Math.min(touches, touchCap(p) - have))); }
 function todayTouches() {
   if (!currentPlayer) return 0;
   const h = JSON.parse(localStorage.getItem(`sfc_history_${currentPlayer.id}`)||'{}');
