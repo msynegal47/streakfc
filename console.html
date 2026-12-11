@@ -1372,9 +1372,40 @@ function epaToday() {
       <div class="legend">🚌 checked in on the way · ✅ logged session · ${ENERGY_I.slice(1).join('')} energy · 💪👍😬🤕🚑 body</div></div>
     ${F.length ? `<div class="card" style="border-color:#f59e0b66"><div class="card-h" style="color:var(--amber)">⚠ GO EASY / CHECK IN WITH</div>${F.map(x => `<div class="feed-row click" onclick="openKid('${x.p.id}')"><b style="width:150px">${esc(x.p.nickname)}</b><span style="flex:1">${x.flags.map(f => `<span class="chip c-amber">${esc(f)}</span>`).join(' ')}</span><span class="muted small">${(epaOf(x.p).group||'').toUpperCase()}</span></div>`).join('')}</div>` : ''}
     ${live ? planHTML(plan, ds, "TODAY'S PLAN") : ''}
+    ${chalCard()}
     ${planAhead()}
     ${gamesRecent()}
     ${['younger','older'].map(g => { const G = grp(g); return G.length ? `<div class="card"><div class="card-h">${g.toUpperCase()} · ${G.filter(x => x.r || x.ep).length}/${G.length} IN</div><div class="br-grid">${G.sort((a,b) => (b.flags.length - a.flags.length) || ((b.r||b.ep?1:0) - (a.r||a.ep?1:0))).map(tile).join('')}</div></div>` : ''; }).join('')}`;
+}
+// Academy challenge (e.g. winter break): total XP since it started, live board for coaches
+let CHAL = null, CHAL_AT = 0;
+async function loadChal() {
+  CHAL_AT = Date.now();
+  if (D.mock) { const d = n => daysAgo(-n), rows = enrolled().map(p => { const S = p.sess.filter(x => x.date >= d(-4)); return {id:p.id, nickname:p.nickname, age_group:p.age_group, week_xp:S.reduce((a, x) => a + (x.xp_earned || 0), 0), days:new Set(S.map(x => x.date)).size}; }).sort((a, b) => b.week_xp - a.week_xp || b.days - a.days);
+    CHAL = [{id:'demo', name:'MSA Winter Break Challenge', starts:d(-4), ends:d(15), prize:'A prize from Coach James', rows}]; render(); return; }
+  try { CHAL = await rpc('sfc_coach_challenges', {p_program:'epa'}) || []; } catch(e) { CHAL = []; }
+  render();
+}
+function chalCard() {
+  if (!CHAL || Date.now() - CHAL_AT > 5 * 60e3) { if (!CHAL || !CHAL._loading) { CHAL = CHAL || []; CHAL._loading = 1; loadChal(); } }
+  return (CHAL || []).map(c => {
+    const today = localDate(), started = today >= c.starts, over = today > c.ends, rows = c.rows || [], on = rows.filter(r => r.week_xp > 0);
+    const left = Math.round((new Date(c.ends + 'T12:00') - new Date(today + 'T12:00')) / 864e5), md = ds => fmtDay(ds).replace(/^\w+, /, '');
+    const status = over ? 'FINAL' : started ? `${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'Last day'}` : `Starts ${fmtDay(c.starts)}`;
+    return `<div class="card" style="border-color:#0caab5aa"><div class="card-h" style="color:#2de0ea">🏆 ${esc(c.name.toUpperCase())} · ${status}
+        <a href="#" class="small" style="color:var(--accent)" onclick="copyChal('${esc(c.id)}');return false">Copy standings for the group text</a></div>
+      <div class="muted small" style="margin-bottom:10px">${md(c.starts)} to ${md(c.ends)} · most XP wins · only XP earned since ${md(c.starts)} counts · 🎁 ${esc(c.prize || 'Prize from you')} · ${on.length}/${rows.length} players on the board</div>
+      ${!started ? `<div class="muted small">Every MSA player is already in. The board goes live ${fmtDay(c.starts)}.</div>` :
+        on.length ? on.slice(0, 10).map((r, i) => `<div class="feed-row click" onclick="openKid('${r.id}')"><b style="width:28px">${i === 0 ? '👑' : i + 1}</b><b style="flex:1">${esc(r.nickname)}</b><span class="muted small" style="width:110px">${+r.days || 0} day${+r.days === 1 ? '' : 's'} trained</span><b style="width:90px;text-align:right">${(+r.week_xp).toLocaleString()} XP</b></div>`).join('')
+        + (rows.length - on.length ? `<div class="muted small" style="margin-top:8px">${rows.length - on.length} not on the board yet: ${rows.filter(r => !(r.week_xp > 0)).map(r => esc(r.nickname)).join(', ')}</div>` : '')
+        : '<div class="muted small">No XP logged yet. First one on the board takes the lead.</div>'}</div>`;
+  }).join('');
+}
+function copyChal(id) {
+  const c = (CHAL || []).find(x => x.id === id); if (!c) return;
+  const on = (c.rows || []).filter(r => r.week_xp > 0), today = localDate(), left = Math.round((new Date(c.ends + 'T12:00') - new Date(today + 'T12:00')) / 864e5);
+  const t = `🏆 ${c.name}${today > c.ends ? ' · FINAL' : ` · ${left} day${left === 1 ? '' : 's'} left`}\n` + on.slice(0, 5).map((r, i) => `${i === 0 ? '👑' : i + 1 + '.'} ${r.nickname} · ${(+r.week_xp).toLocaleString()} XP`).join('\n') + `\n\n${on.length} of ${(c.rows || []).length} on the board. Log your training in StreakFC. 🎁 ${c.prize || ''}`;
+  navigator.clipboard.writeText(t).then(() => toast('Copied. Paste it in the group text.'), () => toast('Could not copy'));
 }
 // Games logged by EPA players in the last 7 days, right on Today
 function gamesRecent() {

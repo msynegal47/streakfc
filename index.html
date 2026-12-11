@@ -1099,6 +1099,11 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 .ch-name{font-size:15px;font-weight:900;letter-spacing:.5px;color:#facc15}.ch-sub{font-size:12px;color:var(--sub);line-height:1.45;margin-top:4px}
 .ch-meta{font-size:11px;color:var(--sub);margin:10px 0}.ch-count{font-size:18px;font-weight:900;margin-top:12px}.ch-wait{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg3);font-weight:800;font-size:13px;text-align:center}
 .ch-last{margin-top:12px;padding:10px 12px;border-radius:12px;background:#facc1518;border:1px solid #facc1555;font-size:13px}
+.ch-org{border-color:#0caab588;background:linear-gradient(160deg,#06383a 0%,var(--bg2) 55%)}.ch-org .ch-name{color:#2de0ea}.ch-crest{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:6px}
+.ch-prize{margin:12px 0 4px;padding:11px 12px;border-radius:12px;background:#facc1514;border:1px solid #facc1555;font-size:13px;font-weight:800;line-height:1.35}.ch-prize b{color:#facc15}
+.ch-final{margin:12px 0;padding:12px;border-radius:12px;background:#facc151f;text-align:center;font-weight:900}
+.ch-home{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid #0caab588;background:linear-gradient(135deg,#06383a,#0b1220);color:var(--text);text-align:left;font-family:inherit;cursor:pointer}
+.ch-home img{width:34px;height:34px;object-fit:contain}.ch-home .t{font-size:11px;font-weight:900;letter-spacing:.6px;color:#2de0ea}.ch-home .s{font-size:14px;font-weight:900;margin-top:2px}.ch-home .x{font-size:11px;color:var(--sub);margin-top:2px}.ch-home .go{margin-left:auto;font-size:20px;color:#2de0ea}
 .ch-days{margin-left:auto;text-align:right;line-height:1}.ch-days b{font-size:20px;font-weight:900}.ch-days span{display:block;font-size:9px;color:var(--sub);font-weight:800;letter-spacing:.5px}
 .ch-titles{font-size:11px;color:#facc15;font-weight:900}.profile-champ{margin-top:8px;font-size:12px;font-weight:900;color:#facc15}
 .ch-pop{text-align:center}.ch-big{font-size:54px}.ch-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--sub);margin-top:6px}.ch-title{font-size:26px;font-weight:900;margin:6px 0}.ch-stat{font-size:14px;font-weight:800;color:#facc15;margin:8px 0}.ch-sub2{font-size:13px;color:var(--sub);line-height:1.45}
@@ -1543,7 +1548,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
         <div class="hw-banner" id="hwBanner" style="display:none">🎃 <b>Trick or touch!</b> Get today's touches in before the candy. 👻</div>
         <div class="snap-row" id="snapRow"></div>
         <!-- Program today (EPA day etc.), full cards live in TEAMS -->
-        <div id="progToday"></div>
+        <div id="progToday"></div><div id="chHome"></div>
         <!-- TODAY: session launcher -->
         <div class="today-card" id="todayCard">
           <div class="today-top"><div class="today-title">TODAY</div><div class="today-daytype" id="todayDayType"></div></div>
@@ -3041,6 +3046,7 @@ function planAnnounce(p) {
 }
 function renderProgToday() {
   const p = currentPlayer, el = document.getElementById('progToday'); if (!p || !el) return;
+  renderChHome();
   const today = localDate(), pr = progDaysOn(p, today), es = epaState(p), L = epaLog(p.id), T = L[today] || {}, miss = es && es.kind !== 'offseason' ? missedEpa(p)[0] : null;
   const wkKey = 'wk_' + weekDates(0)[0], dow = new Date().getDay(), due = es && es.kind !== 'offseason' && (dow >= 4 || dow === 0) && !((L[wkKey] || {}).weekly);
   const dueBtn = due ? `<button class="pt-btn due" style="width:100%;margin-top:8px" onclick="openForm('journal')">📝 EPA WEEKLY JOURNAL · ${dow === 0 ? 'DUE TODAY' : 'DUE SUNDAY'} +${JOURNAL_XP}</button>` : '';
@@ -3603,6 +3609,9 @@ function chFmtDate(d) { return new Date(d + 'T12:00').toLocaleDateString('en-US'
 function chStarted(c) { return localDate() >= c.starts; }
 function chDemo() { const wk = weekDates(0)[0], R = [['Mateo','#f97316',6,1840,2],['Alex','#22c55e',5,1520,1],['Gabi','#a78bfa',5,1310,0],['Leo','#38bdf8',3,980,0],['Sofia','#facc15',2,720,0],['Kai','#ef4444',1,410,0]];
   CH.list = [{id:'founders', name:'Founders Challenge', blurb:'Every founding StreakFC kid, battling week by week. Most days trained wins. Resets every Monday.', starts:'2026-10-01', status:'joined', members:R.length}];
+  const dd = n => { const d = new Date(); d.setDate(d.getDate() + n); return localDate(d); }, ms = dd(-4), me2 = dd(15), M = [['Mateo','#f97316',5,2640],['Alex','#22c55e',5,2310],['Gabi','#a78bfa',4,1980],['Leo','#38bdf8',3,1220],['Sofia','#facc15',2,760],['Kai','#ef4444',1,240]];
+  CH.list.unshift({id:'demo-msa', name:'MSA Winter Break Challenge', blurb:'Every MSA player. Most XP over the break wins.', starts:ms, ends:me2, org:'msa', scoring:'total', prize:'A prize from Coach James', status:'joined', members:M.length});
+  CH.boards['demo-msa'] = {starts:ms, ends:me2, scoring:'total', rows:M.map(([n,c,d,x]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:0, age_group:'U11', me:n === 'Alex'})), last:null, week:wk};
   CH.boards.founders = {starts:'2026-10-01', rows:R.map(([n,c,d,x,t]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:t, streak:d, last_log:localDate(), age_group:'U10', me:n === 'Alex'})), last:{nickname:'Mateo', days:6, xp:2100, me:false}, week:wk}; }
 async function loadChallenges(force) {
   const p = currentPlayer; if (!p) return;
@@ -3615,7 +3624,7 @@ async function loadChallenges(force) {
   await Promise.all(CH.list.filter(c => c.status === 'joined').map(async c => {
     try { CH.boards[c.id] = {...(await rpc('sfc_challenge_board', {p_token:deviceToken() || null, p_player:p.id, p_challenge:c.id, p_week:wk})), week:wk}; } catch(e) {} }));
   if (crewScope === 'challenges') renderCrew();
-  renderChampBadge(); if (champTitles() > 0) { checkBadges(); renderBadges(); } chPopups();
+  renderChHome(); renderChampBadge(); if (champTitles() > 0) { checkBadges(); renderBadges(); } chPopups();
 }
 async function askToJoin(id) {
   if (DEMO) { showToast('Demo: this would ask your parent', 'success'); return; }
@@ -3624,7 +3633,14 @@ async function askToJoin(id) {
     showToast(st === 'joined' ? "You're in! 🏆" : 'Sent! Your parent will see it on their dashboard', 'success'); closeChModal(); renderCrew(); }
   catch(e) { showToast('Needs internet. Try again in a bit.', 'error'); }
 }
-function chRow(r, i, started) {
+function chRow(r, i, started, total) {
+  if (total) { const col = safeCol(r.color), crown = started && i === 0 && r.week_xp > 0 ? '👑' : started ? i + 1 : '';
+    return `<div class="crew-card ch-row" style="margin-bottom:8px;${r.me ? `border-color:${col}` : ''}">
+    <div style="width:20px;color:var(--sub);font-weight:900;text-align:center">${crown}</div>
+    <div class="crew-avatar" style="background:${r.has_avatar && r.avatar ? '#0b1220' : col}">${r.has_avatar && r.avatar ? jerseySVG(kitCfg(r.avatar)) : esc((r.nickname || '?')[0].toUpperCase())}</div>
+    <div style="min-width:0"><div class="crew-name">${esc(r.nickname)}${r.me ? ' <span class="bot-tag" style="background:var(--accent);color:#fff">YOU</span>' : ''}</div>
+      <div class="crew-rank">${esc(r.age_group || '')}${started ? ` · ${+r.days || 0} day${+r.days === 1 ? '' : 's'} trained` : ''}</div></div>
+    ${started ? `<div class="ch-days"><b>${(+r.week_xp || 0).toLocaleString()}</b><span>XP</span></div>` : ''}</div>`; }
   const col = safeCol(r.color), crown = started && i === 0 && r.days > 0 ? '👑' : started ? i + 1 : '';
   return `<div class="crew-card ch-row" style="margin-bottom:8px;${r.me ? `border-color:${col}` : ''}">
     <div style="width:20px;color:var(--sub);font-weight:900;text-align:center">${crown}</div>
@@ -3643,6 +3659,7 @@ function renderChallenges(tabs) {
     if (c.status !== 'joined') return `<div class="ch-card">${head}
       <div class="ch-meta">${started ? 'Running now' : 'Kicks off ' + chFmtDate(c.starts)} · ${c.members ? c.members + ' kid' + (c.members === 1 ? '' : 's') + ' in' : 'be one of the first in'}</div>
       ${c.status === 'requested' ? `<div class="ch-wait">⏳ Waiting for your parent to say yes</div>` : `<button class="start-btn" style="margin-top:12px" onclick="askToJoin('${c.id}')"><b>🙋 ASK MY PARENT TO JOIN</b><span>Your parent approves it on their dashboard</span></button>`}</div>`;
+    if (c.scoring === 'total') return chTotalCard(c, B);
     if (!B) return `<div class="ch-card">${head}<div class="crew-empty">Loading…</div></div>`;
     const rows = B.rows || [], days = Math.ceil((new Date(c.starts + 'T12:00') - new Date(localDate() + 'T12:00')) / 864e5), left = 6 - dayIdxThisWeek();
     return `<div class="ch-card">${head}
@@ -3651,6 +3668,33 @@ function renderChallenges(tabs) {
         : `<div class="ch-count">Kicks off ${chFmtDate(c.starts)}${days > 0 ? ` · ${days} day${days === 1 ? '' : 's'} to go` : ''}</div><div class="ch-meta">You're in. ${rows.length} kid${rows.length === 1 ? '' : 's'} so far.</div>`}
       ${(started ? rows : [...rows].sort((a, b) => (a.nickname || '').localeCompare(b.nickname || ''))).map((r, i) => chRow(r, i, started)).join('')}</div>`;
   }).join('');
+}
+// Org challenge: everyone in the academy is in, total XP from start to end wins
+function chDaysLeft(c) { return Math.round((new Date(c.ends + 'T12:00') - new Date(localDate() + 'T12:00')) / 864e5); }
+function chShort(d) { return new Date(d + 'T12:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+function chPrize(c) { return c.prize || 'A prize from Coach James'; }
+function chTotalCard(c, B) {
+  const started = chStarted(c), over = localDate() > c.ends, left = chDaysLeft(c), rows = (B && B.rows) || [];
+  const crest = c.org === 'msa' ? '<img class="ch-crest" src="/brand/msa-shield.png" alt="">' : '🏆 ';
+  const head = `<div class="ch-head"><div class="ch-name">${crest}${esc(c.name.toUpperCase())}</div><div class="ch-sub">${esc(c.blurb || '')}</div></div>`;
+  const prizeBox = `<div class="ch-prize">🎁 <b>WINNER GETS:</b> ${esc(chPrize(c))}</div>`;
+  const win = rows[0] && rows[0].week_xp > 0 ? rows[0] : null;
+  const meta = over ? (win ? `<div class="ch-final">👑 FINAL · ${win.me ? 'YOU WON IT!' : esc(win.nickname) + ' wins'} · ${(+win.week_xp).toLocaleString()} XP</div>` : '<div class="ch-final">FINAL</div>')
+    : started ? `<div class="ch-meta">Most XP from ${chShort(c.starts)} to ${chShort(c.ends)} wins · only XP earned since ${chShort(c.starts)} counts · <b>${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day!'}</b></div>`
+    : `<div class="ch-count">Kicks off ${chFmtDate(c.starts)}</div><div class="ch-meta">You're already in. ${rows.length || c.members || ''} players ready. Runs through ${chFmtDate(c.ends)}.</div>`;
+  if (!B) return `<div class="ch-card ch-org">${head}${prizeBox}<div class="crew-empty">Loading…</div></div>`;
+  return `<div class="ch-card ch-org">${head}${prizeBox}${meta}
+    ${(started ? rows : [...rows].sort((a, b) => (a.nickname || '').localeCompare(b.nickname || ''))).map((r, i) => chRow(r, i, started, true)).join('')}</div>`;
+}
+function renderChHome() {
+  const el = document.getElementById('chHome'); if (!el) return;
+  const c = ((typeof CH !== 'undefined' && CH.list) || []).find(x => x.scoring === 'total' && x.status === 'joined'), B = c && CH.boards[c.id];
+  if (!c) { el.innerHTML = ''; return; }
+  const rows = (B && B.rows) || [], i = rows.findIndex(r => r.me), me = rows[i], started = chStarted(c), over = localDate() > c.ends, left = chDaysLeft(c);
+  const s = over ? 'Final results are in 👑' : !started ? `Starts ${chFmtDate(c.starts)} · you're in` : me && me.week_xp > 0 ? `You're #${i + 1} of ${rows.length} · ${(+me.week_xp).toLocaleString()} XP` : 'Train today to get on the board';
+  const x = `🎁 ${esc(chPrize(c))}${started && !over ? ` · ${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day!'}` : ''}`;
+  el.innerHTML = `<button class="ch-home" onclick="crewScope='challenges';switchTab('crew');renderCrew()">${c.org === 'msa' ? '<img src="/brand/msa-shield.png" alt="">' : '<span style="font-size:28px">🏆</span>'}
+    <div style="min-width:0"><div class="t">${esc(c.name.toUpperCase())}</div><div class="s">${s}</div><div class="x">${x}</div></div><span class="go">›</span></button>`;
 }
 function renderChampBadge() {
   const el = document.getElementById('profileChamp'); if (!el) return;
@@ -3667,6 +3711,20 @@ function chPopups() {
   if (document.getElementById('app').style.display === 'flex' && rewardPopups()) return;
   const p = currentPlayer; if (!p || DEMO || TOUR.on || !CH.list || document.getElementById('app').style.display !== 'flex') return;
   const wk = weekDates(0)[0];
+  for (const c of CH.list) {   // org challenge: one kickoff pop-up, one final pop-up
+    if (c.scoring !== 'total' || c.status !== 'joined') continue;
+    const over = localDate() > c.ends, k = `sfc_chkick_${c.id}_${over ? 'end' : 'go'}_${p.id}`, B = CH.boards[c.id];
+    if (localStorage.getItem(k) || (over && !(B && B.rows))) continue;
+    localStorage.setItem(k, '1');
+    const win = over && B.rows[0] && B.rows[0].week_xp > 0 ? B.rows[0] : null, crest = c.org === 'msa' ? '<img src="/brand/msa-shield.png" alt="" style="width:64px;height:64px;object-fit:contain">' : '🏆';
+    return chModal(over ? `<div class="ch-pop"><div class="ch-big">👑</div><div class="ch-kicker">${esc(c.name.toUpperCase())} · FINAL</div>
+        <div class="ch-title">${win ? (win.me ? 'YOU WON IT!' : esc(win.nickname)) : "THAT'S A WRAP"}</div><div class="ch-stat">${win ? (+win.week_xp).toLocaleString() + ' XP' : ''}</div>
+        <div class="ch-sub2">Thanks for training over the break. See you back at practice.</div><button class="modal-save-btn" onclick="closeChModal();crewScope='challenges';switchTab('crew');renderCrew()">SEE FINAL BOARD</button></div>`
+      : `<div class="ch-pop"><div class="ch-big">${crest}</div><div class="ch-kicker">${chStarted(c) ? 'RUNNING NOW' : 'STARTS ' + chFmtDate(c.starts).toUpperCase()} · YOU'RE IN</div>
+        <div class="ch-title">${esc(c.name.toUpperCase())}</div><div class="ch-sub2">Most XP from ${chShort(c.starts)} to ${chShort(c.ends)} wins. Only XP earned during the challenge counts. Every touch, juggle and session adds up.</div>
+        <div class="ch-stat">🎁 ${esc(chPrize(c))}</div>
+        <button class="modal-save-btn" onclick="closeChModal();crewScope='challenges';switchTab('crew');renderCrew()">SEE THE BOARD</button><button class="ch-later" onclick="closeChModal()">Let's go</button></div>`);
+  }
   for (const c of CH.list) {   // Monday recap first
     const B = CH.boards[c.id], k = `sfc_recap_${c.id}_${wk}_${p.id}`;
     if (c.status === 'joined' && B && B.last && B.last.days && !localStorage.getItem(k)) { localStorage.setItem(k, '1');
