@@ -851,11 +851,11 @@ function qaRows(s) {
 }
 function detail(s) {
   const r = (s.rounds||[])[0] || {};
-  if (r.epa) { const f = FOCUS[r.epa.focus]; return `${r.epa.coach?`<span class="chip c-sub">${esc(r.epa.coach)}</span>`:''}${f?f.ico+' '+f.name:esc(r.epa.focus)} · how hard <b>${r.epa.effort}/10</b> · felt ${FEELS[r.epa.feel]||''} ${FEEL_W[r.epa.feel]||''}${r.epa.note?` · <span class="muted">"${esc(r.epa.note)}"</span>`:''}`; }
+  if (r.epa) { const f = FOCUS[r.epa.focus]; return `${r.epa.coach?`<span class="chip c-sub">${esc(r.epa.coach)}</span>`:''}${f?f.ico+' '+f.name:esc(r.epa.focus)} · how hard <b>${esc(r.epa.effort)}/10</b> · felt ${FEELS[r.epa.feel]||''} ${FEEL_W[r.epa.feel]||''}${r.epa.note?` · <span class="muted">"${esc(r.epa.note)}"</span>`:''}`; }
   if (r.ready) { const y = r.ready; if (!y.score) return y.arrive === 2 ? '✅ Arrived (check-in board)' : '🚌 Checked in';
-    return `Ready <b>${y.score}/5</b> <span class="muted">${[y.sleep ? 'sleep ' + y.sleep : '', y.energy ? 'energy ' + y.energy : '', y.body ? 'body ' + esc(y.body) : y.legs ? 'legs ' + y.legs : '', y.mood ? 'mood ' + y.mood : ''].filter(Boolean).join(' · ')}</span>${(y.hurt||[]).length ? ` <span class="chip c-red">SORE: ${y.hurt.map(esc).join(', ').toUpperCase()}</span>` : ''}`; }
-  if (r.game) { const g = r.game; return `⚽ ${esc(g.result && g.result !== 'Skip' ? g.result : 'Game')}${g.opp ? ' vs ' + esc(g.opp) : ''} · <b>${g.rate || '-'}/10</b> · ${esc(g.mins || '')} min · ${esc([].concat(g.pos || []).join('/'))}${(g.hurt||[]).length ? ` <span class="chip c-red">SORE: ${g.hurt.map(esc).join(', ').toUpperCase()}</span>` : ''}${g.well ? `<div class="muted">👍 ${esc(g.well)}${g.work ? ' · 🛠 ' + esc(g.work) : ''}</div>` : ''}`; }
-  if (r.pregame) { const g = r.pregame; return `Energy <b>${g.energy || '-'}/5</b> · ${esc(g.nerves || '')} · body ${esc(g.body || '')}${g.goal ? ` <span class="muted">· "${esc(g.goal)}"</span>` : ''}`; }
+    return `Ready <b>${esc(y.score)}/5</b> <span class="muted">${[y.sleep ? 'sleep ' + esc(y.sleep) : '', y.energy ? 'energy ' + esc(y.energy) : '', y.body ? 'body ' + esc(y.body) : y.legs ? 'legs ' + esc(y.legs) : '', y.mood ? 'mood ' + esc(y.mood) : ''].filter(Boolean).join(' · ')}</span>${(y.hurt||[]).length ? ` <span class="chip c-red">SORE: ${y.hurt.map(esc).join(', ').toUpperCase()}</span>` : ''}`; }
+  if (r.game) { const g = r.game; return `⚽ ${esc(g.result && g.result !== 'Skip' ? g.result : 'Game')}${g.opp ? ' vs ' + esc(g.opp) : ''} · <b>${esc(g.rate || '-')}/10</b> · ${esc(g.mins || '')} min · ${esc([].concat(g.pos || []).join('/'))}${(g.hurt||[]).length ? ` <span class="chip c-red">SORE: ${g.hurt.map(esc).join(', ').toUpperCase()}</span>` : ''}${g.well ? `<div class="muted">👍 ${esc(g.well)}${g.work ? ' · 🛠 ' + esc(g.work) : ''}</div>` : ''}`; }
+  if (r.pregame) { const g = r.pregame; return `Energy <b>${esc(g.energy || '-')}/5</b> · ${esc(g.nerves || '')} · body ${esc(g.body || '')}${g.goal ? ` <span class="muted">· "${esc(g.goal)}"</span>` : ''}`; }
   if (r.mini && !(r.mini.game === 'bowling' && typeof (r.mini.frames||[])[0] === 'object')) { const m = r.mini, N = {bowling:'🎳 Pass bowling', wall:'🧱 Wall tap race', toes:'🦶 Toe tap beat', lights:'🚦 Red light green light'}; return `${N[m.game] || esc(m.game)} · score <b>${m.game === 'toes' ? '⭐'.repeat(m.score || 0) : m.score}</b>${m.pins ? ` <span class="muted">(${m.pins} cones)</span>` : ''}`; }
   if (r.routine) return r.routine.k === 'warm' ? '🔥 Dynamic warm-up done' : '🧊 Cool-down stretch done';
   if (r.mini && r.mini.game === 'bowling' && Array.isArray(r.mini.frames) && typeof r.mini.frames[0] === 'object') return `🎳 Pass bowling · <b>${r.mini.score} pts</b> <span class="muted">(${r.mini.pins} cones · ${r.mini.frames.map(f => f.down === r.mini.pins ? '💥' + f.passes : f.down + ' down').join(' · ')})</span>`;
@@ -1372,16 +1372,47 @@ function epaToday() {
       <div class="legend">🚌 checked in on the way · ✅ logged session · ${ENERGY_I.slice(1).join('')} energy · 💪👍😬🤕🚑 body</div></div>
     ${F.length ? `<div class="card" style="border-color:#f59e0b66"><div class="card-h" style="color:var(--amber)">⚠ GO EASY / CHECK IN WITH</div>${F.map(x => `<div class="feed-row click" onclick="openKid('${x.p.id}')"><b style="width:150px">${esc(x.p.nickname)}</b><span style="flex:1">${x.flags.map(f => `<span class="chip c-amber">${esc(f)}</span>`).join(' ')}</span><span class="muted small">${(epaOf(x.p).group||'').toUpperCase()}</span></div>`).join('')}</div>` : ''}
     ${live ? planHTML(plan, ds, "TODAY'S PLAN") : ''}
+    ${chalCard()}
     ${planAhead()}
     ${gamesRecent()}
     ${['younger','older'].map(g => { const G = grp(g); return G.length ? `<div class="card"><div class="card-h">${g.toUpperCase()} · ${G.filter(x => x.r || x.ep).length}/${G.length} IN</div><div class="br-grid">${G.sort((a,b) => (b.flags.length - a.flags.length) || ((b.r||b.ep?1:0) - (a.r||a.ep?1:0))).map(tile).join('')}</div></div>` : ''; }).join('')}`;
+}
+// Academy challenge (e.g. winter break): total XP since it started, live board for coaches
+let CHAL = null, CHAL_AT = 0;
+async function loadChal() {
+  CHAL_AT = Date.now();
+  if (D.mock) { const d = n => daysAgo(-n), rows = enrolled().map(p => { const S = p.sess.filter(x => x.date >= d(-4)); return {id:p.id, nickname:p.nickname, age_group:p.age_group, week_xp:S.reduce((a, x) => a + (x.xp_earned || 0), 0), days:new Set(S.map(x => x.date)).size}; }).sort((a, b) => b.week_xp - a.week_xp || b.days - a.days);
+    CHAL = [{id:'demo', name:'MSA Winter Break Challenge', starts:d(-4), ends:d(15), prize:'A prize from Coach James', rows}]; render(); return; }
+  try { CHAL = await rpc('sfc_coach_challenges', {p_program:'epa'}) || []; } catch(e) { CHAL = []; }
+  render();
+}
+function chalCard() {
+  if (!CHAL || Date.now() - CHAL_AT > 5 * 60e3) { if (!CHAL || !CHAL._loading) { CHAL = CHAL || []; CHAL._loading = 1; loadChal(); } }
+  return (CHAL || []).map(c => {
+    const today = localDate(), started = today >= c.starts, over = today > c.ends, rows = c.rows || [], on = rows.filter(r => r.week_xp > 0);
+    const left = Math.round((new Date(c.ends + 'T12:00') - new Date(today + 'T12:00')) / 864e5), md = ds => fmtDay(ds).replace(/^\w+, /, '');
+    const status = over ? 'FINAL' : started ? `${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'Last day'}` : `Starts ${fmtDay(c.starts)}`;
+    return `<div class="card" style="border-color:#0caab5aa"><div class="card-h" style="color:#2de0ea">🏆 ${esc(c.name.toUpperCase())} · ${status}
+        <a href="#" class="small" style="color:var(--accent)" onclick="copyChal('${esc(c.id)}');return false">Copy standings for the group text</a></div>
+      <div class="muted small" style="margin-bottom:10px">${md(c.starts)} to ${md(c.ends)} · most XP wins · only XP earned since ${md(c.starts)} counts · 🎁 ${esc(c.prize || 'Prize from you')} · ${on.length}/${rows.length} players on the board</div>
+      ${!started ? `<div class="muted small">Every MSA player is already in. The board goes live ${fmtDay(c.starts)}.</div>` :
+        on.length ? on.slice(0, 10).map((r, i) => `<div class="feed-row click" onclick="openKid('${r.id}')"><b style="width:28px">${i === 0 ? '👑' : i + 1}</b><b style="flex:1">${esc(r.nickname)}</b><span class="muted small" style="width:110px">${+r.days || 0} day${+r.days === 1 ? '' : 's'} trained</span><b style="width:90px;text-align:right">${(+r.week_xp).toLocaleString()} XP</b></div>`).join('')
+        + (rows.length - on.length ? `<div class="muted small" style="margin-top:8px">${rows.length - on.length} not on the board yet: ${rows.filter(r => !(r.week_xp > 0)).map(r => esc(r.nickname)).join(', ')}</div>` : '')
+        : '<div class="muted small">No XP logged yet. First one on the board takes the lead.</div>'}</div>`;
+  }).join('');
+}
+function copyChal(id) {
+  const c = (CHAL || []).find(x => x.id === id); if (!c) return;
+  const on = (c.rows || []).filter(r => r.week_xp > 0), today = localDate(), left = Math.round((new Date(c.ends + 'T12:00') - new Date(today + 'T12:00')) / 864e5);
+  const t = `🏆 ${c.name}${today > c.ends ? ' · FINAL' : ` · ${left} day${left === 1 ? '' : 's'} left`}\n` + on.slice(0, 5).map((r, i) => `${i === 0 ? '👑' : i + 1 + '.'} ${r.nickname} · ${(+r.week_xp).toLocaleString()} XP`).join('\n') + `\n\n${on.length} of ${(c.rows || []).length} on the board. Log your training in StreakFC. 🎁 ${c.prize || ''}`;
+  navigator.clipboard.writeText(t).then(() => toast('Copied. Paste it in the group text.'), () => toast('Could not copy'));
 }
 // Games logged by EPA players in the last 7 days, right on Today
 function gamesRecent() {
   const lo = daysAgo(7), G = enrolled().flatMap(p => p.sess.filter(x => x.mode === 'game' && x.date >= lo).map(x => ({p, d:x.date, g:((x.rounds||[])[0]||{}).game || {}}))).sort((a, b) => b.d.localeCompare(a.d));
   if (!G.length) return '';
   return `<div class="card"><div class="card-h">⚽ GAMES · LAST 7 DAYS <span class="legend">${G.length} logged · click for the full form</span></div>${G.map(x => { const hurt = (x.g.hurt||[]).length || x.g.body === 'Sore' || x.g.body === 'Hurt';
-    return `<div class="feed-row click" onclick="openKid('${x.p.id}')"><b style="width:130px">${esc(x.p.nickname)}</b><span class="muted small" style="width:70px">${fmtDay(x.d)}</span><span style="flex:1">${x.g.mins ? esc(x.g.mins) + ' min' : ''}${x.g.rate ? ' · rated ' + x.g.rate + '/10' : ''}${x.g.well ? ' · <i>' + esc(x.g.well) + '</i>' : ''}</span>${hurt ? `<span class="chip c-amber">${esc(x.g.body || 'Sore')}${(x.g.hurt||[]).length ? ': ' + esc(x.g.hurt.join(', ')) : ''}</span>` : ''}</div>`; }).join('')}</div>`;
+    return `<div class="feed-row click" onclick="openKid('${x.p.id}')"><b style="width:130px">${esc(x.p.nickname)}</b><span class="muted small" style="width:70px">${fmtDay(x.d)}</span><span style="flex:1">${x.g.mins ? esc(x.g.mins) + ' min' : ''}${x.g.rate ? ' · rated ' + esc(x.g.rate) + '/10' : ''}${x.g.well ? ' · <i>' + esc(x.g.well) + '</i>' : ''}</span>${hurt ? `<span class="chip c-amber">${esc(x.g.body || 'Sore')}${(x.g.hurt||[]).length ? ': ' + esc(x.g.hurt.join(', ')) : ''}</span>` : ''}</div>`; }).join('')}</div>`;
 }
 // Plan by week: EPA days (Tue/Wed/Thu) + one homework slot for the off days, this week + next 2. Breaks follow the school calendar.
 function planAhead() {
@@ -1471,11 +1502,11 @@ function epaGames() {
   return trend + weeks.slice().reverse().map((w, i) => { const R = by[w].slice().sort((a,b) => a.player_id < b.player_id ? -1 : 1), res = k => R.filter(s => g(s).result === k).length;
     const sore = R.filter(s => /Sore|Hurt/.test(g(s).body||'')).length, goals = R.reduce((a,s) => a + num(g(s).goals), 0), ast = R.reduce((a,s) => a + num(g(s).assists), 0);
     return `<details class="card wk" ${i === 0 ? 'open' : ''}><summary><b>Games · ${wkLbl(w)}</b><span class="muted small">${R.length} logged · ${res('Won')}W ${res('Tied')}T ${res('Lost')}L · ${goals} goals · ${ast} assists · avg ${avgOf(R.map(s => g(s).rate))?.toFixed(1) ?? '-'}/10</span>${sore ? `<span class="chip c-amber">${sore} SORE</span>` : ''}</summary>
-      ${R.map(s => { const p = D.byId[s.player_id], x = g(s), film = x.coachFilm || x.link, pos = Array.isArray(x.pos) ? x.pos.join('/') : x.pos;
+      ${R.map(s => { const p = D.byId[s.player_id], x = g(s), film = /^https:\/\//.test(x.coachFilm || x.link || '') ? (x.coachFilm || x.link) : '', pos = Array.isArray(x.pos) ? x.pos.join('/') : x.pos;
       return `<div class="feed-row" style="align-items:flex-start"><div class="t">${esc(s.date.slice(5).replace('-','/'))}</div><div style="width:150px;flex:none">${kidCell(p)}</div>
-        <div style="flex:1"><div><b style="font-size:16px">${x.rate ? x.rate + '/10' : '-'}</b> <span class="muted small">${esc(x.result || '')}${x.opp ? ' vs ' + esc(x.opp) : ''} · ${esc(x.mins || '')} min${pos ? ' · ' + esc(pos) : ''}${x.goals != null ? ` · ⚽ ${esc(x.goals)} · 🅰️ ${esc(x.assists||'0')}` : ''}</span>
+        <div style="flex:1"><div><b style="font-size:16px">${x.rate ? esc(x.rate) + '/10' : '-'}</b> <span class="muted small">${esc(x.result || '')}${x.opp ? ' vs ' + esc(x.opp) : ''} · ${esc(x.mins || '')} min${pos ? ' · ' + esc(pos) : ''}${x.goals != null ? ` · ⚽ ${esc(x.goals)} · 🅰️ ${esc(x.assists||'0')}` : ''}</span>
           ${/Sore|Hurt/.test(x.body||'') ? `<span class="chip c-amber">${esc(x.body)}${(x.hurt||[]).length ? ': ' + esc(x.hurt.join(', ')) : ''}</span>` : ''}</div>
-          <div class="small muted">effort ${x.effort || '-'}/5${x.teammate ? ` · teammate ${x.teammate}/5` : ''}${x.confidence ? ` · confidence ${x.confidence}/5` : ''}${x.chances ? ` · chances: ${esc(x.chances)}` : ''}</div>
+          <div class="small muted">effort ${esc(x.effort || '-')}/5${x.teammate ? ` · teammate ${esc(x.teammate)}/5` : ''}${x.confidence ? ` · confidence ${esc(x.confidence)}/5` : ''}${x.chances ? ` · chances: ${esc(x.chances)}` : ''}</div>
           ${x.well ? `<div class="small">👍 ${esc(x.well)}</div>` : ''}${x.work ? `<div class="small">🛠 ${esc(x.work)}</div>` : ''}${x.coachSaid ? `<div class="small">💬 Coach: ${esc(x.coachSaid)}</div>` : ''}</div>
         <div style="width:110px;text-align:right">${film ? `<a class="small" style="color:var(--accent)" target="_blank" rel="noopener" href="${esc(film)}">▶ Film</a>` : ''}${s.id && !localOnly(p) ? `<div><a href="#" class="small muted" onclick="addGameFilm(${s.id});return false">${film ? 'Change' : '+ Add film'}</a></div>` : ''}</div></div>`; }).join('')}</details>`; }).join('');
 }

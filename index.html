@@ -1099,6 +1099,11 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 .ch-name{font-size:15px;font-weight:900;letter-spacing:.5px;color:#facc15}.ch-sub{font-size:12px;color:var(--sub);line-height:1.45;margin-top:4px}
 .ch-meta{font-size:11px;color:var(--sub);margin:10px 0}.ch-count{font-size:18px;font-weight:900;margin-top:12px}.ch-wait{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg3);font-weight:800;font-size:13px;text-align:center}
 .ch-last{margin-top:12px;padding:10px 12px;border-radius:12px;background:#facc1518;border:1px solid #facc1555;font-size:13px}
+.ch-org{border-color:#0caab588;background:linear-gradient(160deg,#06383a 0%,var(--bg2) 55%)}.ch-org .ch-name{color:#2de0ea}.ch-crest{width:22px;height:22px;object-fit:contain;vertical-align:-5px;margin-right:6px}
+.ch-prize{margin:12px 0 4px;padding:11px 12px;border-radius:12px;background:#facc1514;border:1px solid #facc1555;font-size:13px;font-weight:800;line-height:1.35}.ch-prize b{color:#facc15}
+.ch-final{margin:12px 0;padding:12px;border-radius:12px;background:#facc151f;text-align:center;font-weight:900}
+.ch-home{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;border-radius:16px;border:1px solid #0caab588;background:linear-gradient(135deg,#06383a,#0b1220);color:var(--text);text-align:left;font-family:inherit;cursor:pointer}
+.ch-home img{width:34px;height:34px;object-fit:contain}.ch-home .t{font-size:11px;font-weight:900;letter-spacing:.6px;color:#2de0ea}.ch-home .s{font-size:14px;font-weight:900;margin-top:2px}.ch-home .x{font-size:11px;color:var(--sub);margin-top:2px}.ch-home .go{margin-left:auto;font-size:20px;color:#2de0ea}
 .ch-days{margin-left:auto;text-align:right;line-height:1}.ch-days b{font-size:20px;font-weight:900}.ch-days span{display:block;font-size:9px;color:var(--sub);font-weight:800;letter-spacing:.5px}
 .ch-titles{font-size:11px;color:#facc15;font-weight:900}.profile-champ{margin-top:8px;font-size:12px;font-weight:900;color:#facc15}
 .ch-pop{text-align:center}.ch-big{font-size:54px}.ch-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--sub);margin-top:6px}.ch-title{font-size:26px;font-weight:900;margin:6px 0}.ch-stat{font-size:14px;font-weight:800;color:#facc15;margin:8px 0}.ch-sub2{font-size:13px;color:var(--sub);line-height:1.45}
@@ -1540,6 +1545,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           </div>
           <div class="season-card hero-season" id="seasonCard"></div>
         </div>
+        <div id="chHome"></div>
         <div class="hw-banner" id="hwBanner" style="display:none">🎃 <b>Trick or touch!</b> Get today's touches in before the candy. 👻</div>
         <div class="snap-row" id="snapRow"></div>
         <!-- Program today (EPA day etc.), full cards live in TEAMS -->
@@ -1823,8 +1829,11 @@ try { if (sessionStorage.getItem('sfc_demo')) { const back = JSON.parse(sessionS
   if (back.player) localStorage.setItem('sfc_player', back.player); else localStorage.removeItem('sfc_player');
   if (back.mode) localStorage.setItem('sfc_mode', back.mode); else localStorage.removeItem('sfc_mode');
   sessionStorage.removeItem('sfc_demo'); sessionStorage.removeItem('sfc_demo_back'); } } catch(e) {}
+let refreshing = null;
+async function freshAuth() { if (currentUser?.refresh_token && (currentUser.expires_at || 0) - 60 < Date.now()/1000) { if (!refreshing) refreshing = refreshSession().finally(() => { refreshing = null; }); await refreshing; } }
 async function sb(path, opts={}) {
   if (DEMO) throw new Error('demo');
+  await freshAuth();
   const headers = {
     'apikey': SB_KEY,
     'Content-Type': 'application/json',
@@ -1846,6 +1855,7 @@ async function sb(path, opts={}) {
 // RPC call (database function). Uses parent login if present, otherwise public key + device token.
 async function rpc(fn, args={}) {
   if (DEMO) throw new Error('demo');
+  await freshAuth();
   const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
     method:'POST',
     headers:{'apikey':SB_KEY,'Content-Type':'application/json','Authorization':`Bearer ${currentUser?.access_token || SB_KEY}`},
@@ -1908,12 +1918,16 @@ async function callOrQueue(fn, args) {
     const q = JSON.parse(localStorage.getItem('sfc_queue2')||'[]'); q.push({fn, args}); localStorage.setItem('sfc_queue2', JSON.stringify(q));
   }
 }
-async function flushQueue() {
+let flushing = null;
+function flushQueue() { if (!flushing) flushing = flushQueueRun().finally(() => { flushing = null; }); return flushing; }
+async function flushQueueRun() {
   const q = JSON.parse(localStorage.getItem('sfc_queue2')||'[]'); if (!q.length || !navigator.onLine) return;
   const left = [];
   for (const item of q) { try { await rpc(item.fn, item.args); } catch(e) { if (!String(e.message).includes('invalid_device')) left.push(item); } }
-  localStorage.setItem('sfc_queue2', JSON.stringify(left));
+  const added = JSON.parse(localStorage.getItem('sfc_queue2')||'[]').slice(q.length);  // queued while we were flushing
+  localStorage.setItem('sfc_queue2', JSON.stringify(left.concat(added)));
 }
+function queueLen() { try { return JSON.parse(localStorage.getItem('sfc_queue2')||'[]').length; } catch(e) { return 0; } }
 function cacheRoster(list) {
   localStorage.setItem('sfc_roster', JSON.stringify(list));
   list.forEach(r => { if (r.last_log) localStorage.setItem(`sfc_lastlog_${r.id}`, r.last_log); if (r.xp_days) mergeDays(`sfc_xpdays_${r.id}`, r.xp_days); });
@@ -2307,7 +2321,7 @@ async function init() {
   const hash = window.location.hash;
   { const t = /team=([A-Za-z0-9]+-[A-Za-z0-9]+)/i.exec(hash), g = /parent=(G-[A-Za-z0-9]+)/i.exec(hash);
     if (t || g) window.history.replaceState({}, '', window.location.pathname);
-    if (t) return openTeamLink(t[1].toUpperCase());
+    if (t) { try { const ss = localStorage.getItem('sfc_session'); if (ss && !currentUser) currentUser = JSON.parse(ss); } catch(e) {} return openTeamLink(t[1].toUpperCase()); }
     if (g) { localStorage.setItem('sfc_parentclaim', g[1].toUpperCase()); localStorage.removeItem('sfc_mode'); if (!localStorage.getItem('sfc_session')) return openParentClaim(g[1].toUpperCase()); } }
   { const j = /join=([A-Za-z0-9]+)/.exec(hash), k = /kid=([A-Za-z0-9]+)/.exec(hash), c = /claim=(P-[A-Za-z0-9]+)/i.exec(hash);
     if (j || k || c) window.history.replaceState({}, '', window.location.pathname);
@@ -2423,6 +2437,7 @@ async function refreshCurrentPlayer() {
   if (!currentPlayer || !deviceToken()) return;
   try {
     await flushQueue();
+    if (queueLen()) return;  // unsaved training still waiting: keep what's on the phone
     const d = await rpc('sfc_player_state', {p_token: deviceToken(), p_player: currentPlayer.id});
     currentPlayer = hydratePlayer(d);
     localStorage.setItem('sfc_player', JSON.stringify(currentPlayer));
@@ -3032,6 +3047,7 @@ function planAnnounce(p) {
 }
 function renderProgToday() {
   const p = currentPlayer, el = document.getElementById('progToday'); if (!p || !el) return;
+  renderChHome();
   const today = localDate(), pr = progDaysOn(p, today), es = epaState(p), L = epaLog(p.id), T = L[today] || {}, miss = es && es.kind !== 'offseason' ? missedEpa(p)[0] : null;
   const wkKey = 'wk_' + weekDates(0)[0], dow = new Date().getDay(), due = es && es.kind !== 'offseason' && (dow >= 4 || dow === 0) && !((L[wkKey] || {}).weekly);
   const dueBtn = due ? `<button class="pt-btn due" style="width:100%;margin-top:8px" onclick="openForm('journal')">📝 EPA WEEKLY JOURNAL · ${dow === 0 ? 'DUE TODAY' : 'DUE SUNDAY'} +${JOURNAL_XP}</button>` : '';
@@ -3407,12 +3423,12 @@ function renderBoard(tabs) {
   if (!B || Date.now() - B.at > 60e3) loadBoard(prog);
   const live = r => (r.last_log && r.last_log >= yesterdayStr()) ? (r.streak || 0) : 0;
   const rows = (B ? B.rows : []).map(r => ({...r, score: wk ? r.week_xp : r.season_xp})).sort((a, b) => b.score - a.score);
-  list.innerHTML = tabs + `<div class="crew-toggle"><button class="${wk?'sel':''}" onclick="crewMode='week';renderCrew()">THIS WEEK</button><button class="${wk?'':'sel'}" onclick="crewMode='season';renderCrew()">${ss.n ? 'SEASON '+ss.n : 'PRESEASON'}</button></div>
+  list.innerHTML = tabs + chAcademyCards() + `<div class="crew-toggle"><button class="${wk?'sel':''}" onclick="crewMode='week';renderCrew()">THIS WEEK</button><button class="${wk?'':'sel'}" onclick="crewMode='season';renderCrew()">${ss.n ? 'SEASON '+ss.n : 'PRESEASON'}</button></div>
     <div style="font-size:11px;color:var(--sub);margin:-2px 0 12px">Everyone in ${esc(progLabel(currentPlayer, prog))} · nicknames only${wk ? ' · resets Monday' : ''}</div>` +
     (!B || (!B.ok && !B.err) ? '<div class="crew-empty">Loading…</div>' : B.err ? '<div class="crew-empty">Board needs internet. Try again in a bit.</div>' : !rows.length ? '<div class="crew-empty">No one on the board yet.</div>' :
-    rows.map((r, i) => `<div class="crew-card" style="margin-bottom:10px;${r.me ? `border-color:${r.color || '#4fc3f7'}` : ''}">
+    rows.map((r, i) => `<div class="crew-card" style="margin-bottom:10px;${r.me ? `border-color:${safeCol(r.color)}` : ''}">
       <div style="width:18px;color:var(--sub);font-weight:800">${i === 0 && r.score > 0 ? '👑' : i + 1}</div>
-      <div class="crew-avatar" style="background:${r.has_avatar && r.avatar ? '#0b1220' : (r.color || '#4fc3f7')}">${r.has_avatar && r.avatar ? jerseySVG(kitCfg(r.avatar)) : esc((r.nickname || '?')[0].toUpperCase())}</div>
+      <div class="crew-avatar" style="background:${r.has_avatar && r.avatar ? '#0b1220' : safeCol(r.color)}">${r.has_avatar && r.avatar ? jerseySVG(kitCfg(r.avatar)) : esc((r.nickname || '?')[0].toUpperCase())}</div>
       <div><div class="crew-name">${esc(r.nickname)}${r.me ? ' <span class="bot-tag" style="background:var(--accent);color:#fff">YOU</span>' : ''}</div><div class="crew-rank">${seasonRank(r.season_xp || 0).name} · ${(r.score || 0).toLocaleString()} XP${wk ? ' this week' : ''}</div></div>
       <div class="crew-streak">🔥${live(r)}</div></div>`).join(''));
 }
@@ -3432,7 +3448,7 @@ function renderCrew() {
   if (crewScope === 'squads') return renderSquads(tabs);
   if (crewScope === 'academy' && acadProg()) return renderBoard(tabs);
   if (crewScope !== 'crew') crewScope = 'crew';
-  list.innerHTML = tabs + `<div class="crew-toggle"><button class="${wk?'sel':''}" onclick="crewMode='week';renderCrew()">THIS WEEK</button><button class="${wk?'':'sel'}" onclick="crewMode='season';renderCrew()">${ss.n ? 'SEASON '+ss.n : 'PRESEASON'}</button></div>${ups.map(u=>`<div class="rankups">⬆ ${u.p.name} made <span style="color:${u.r.color}">${u.r.name}</span> today</div>`).join('')}
+  list.innerHTML = tabs + `<div class="crew-toggle"><button class="${wk?'sel':''}" onclick="crewMode='week';renderCrew()">THIS WEEK</button><button class="${wk?'':'sel'}" onclick="crewMode='season';renderCrew()">${ss.n ? 'SEASON '+ss.n : 'PRESEASON'}</button></div>${ups.map(u=>`<div class="rankups">⬆ ${esc(u.p.name)} made <span style="color:${u.r.color}">${u.r.name}</span> today</div>`).join('')}
     <div style="font-size:11px;color:var(--sub);margin:-2px 0 12px">${wk ? `Weekly XP · resets Monday${left?` · ${left} day${left===1?'':'s'} left`:' · last day!'} ` : ''}</div>`;
   const colors = {};
   roster.forEach((p,i) => {
@@ -3532,8 +3548,8 @@ const VAPID_PUB = 'BA3AAWB4ziTkZ2Gy0HGgY1rNlZDnVYQh6TWW-JFplaxDe68lygPz2WFYr1OOL
 function pushOk() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
-function pushState() { return jget('sfc_push', {}); }
-function pushOn() { return !!pushState().on && pushOk() && Notification.permission === 'granted'; }
+function pushPref() { return jget('sfc_push', {}); }
+function pushOn() { return !!pushPref().on && pushOk() && Notification.permission === 'granted'; }
 function pushDue(kind) {
   if (DEMO || pushOn() || (pushOk() && Notification.permission === 'denied')) return false;
   if (!pushOk() && !isIOS()) return false;   // desktop/browser without push: don't nag
@@ -3546,7 +3562,7 @@ let pushPick = '16:00';
 function pushTimes(kind) { return kind === 'parent' ? [['17:00','5 PM'],['18:00','6 PM'],['19:00','7 PM']] : [['15:30','3:30'],['16:00','4 PM'],['17:00','5 PM'],['18:00','6 PM']]; }
 function pushPrompt(kind) {
   const kidMode = kind === 'kid', p = currentPlayer, st = kidMode && p ? liveStreak(p) : 0;
-  pushAsked(kind); pushPick = (pushState().at) || (kidMode ? '16:00' : '18:00');
+  pushAsked(kind); pushPick = (pushPref().at) || (kidMode ? '16:00' : '18:00');
   if (!pushTimes(kind).some(x => x[0] === pushPick)) pushPick = kidMode ? '16:00' : '18:00';
   if (!pushOk() && isIOS() && !standalone()) return chModal(`<div class="ch-pop"><div class="ch-big">🔔</div><div class="ch-title" style="font-size:22px">Get streak reminders</div>
       <div class="ch-sub2">Reminders only work when StreakFC is on your Home Screen. Tap <b>Share ⬆︎</b>, then <b>Add to Home Screen</b>, then open it from there.</div>
@@ -3571,13 +3587,13 @@ async function pushEnable(kind, btn) {
   } catch(e) { if (btn) btn.disabled = false; showToast('Could not turn on reminders: ' + e.message, 'error'); }
 }
 async function pushDisable() {
-  const st = pushState();
+  const st = pushPref();
   try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await rpc('sfc_push_off', {p_endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe(); } } catch(e) {}
   localStorage.setItem('sfc_push', JSON.stringify({on:false, at:st.at})); showToast('Reminders off');
   if (document.getElementById('parent-portal')?.classList.contains('active')) renderParentPortal(); else renderProfile();
 }
 function pushLine(kind) {
-  const st = pushState(), t = (pushTimes(kind).find(x => x[0] === st.at) || [0, st.at])[1];
+  const st = pushPref(), t = (pushTimes(kind).find(x => x[0] === st.at) || [0, st.at])[1];
   return pushOn() ? `<div class="push-line">🔔 Reminders on · ${t} <a onclick="pushPrompt('${kind}')">Change</a> <a onclick="pushDisable()">Turn off</a></div>`
     : (pushOk() || isIOS()) ? `<div class="push-line">🔕 Reminders off <a onclick="pushPrompt('${kind}')">Turn on</a></div>` : '';
 }
@@ -3594,10 +3610,13 @@ function chFmtDate(d) { return new Date(d + 'T12:00').toLocaleDateString('en-US'
 function chStarted(c) { return localDate() >= c.starts; }
 function chDemo() { const wk = weekDates(0)[0], R = [['Mateo','#f97316',6,1840,2],['Alex','#22c55e',5,1520,1],['Gabi','#a78bfa',5,1310,0],['Leo','#38bdf8',3,980,0],['Sofia','#facc15',2,720,0],['Kai','#ef4444',1,410,0]];
   CH.list = [{id:'founders', name:'Founders Challenge', blurb:'Every founding StreakFC kid, battling week by week. Most days trained wins. Resets every Monday.', starts:'2026-10-01', status:'joined', members:R.length}];
+  const dd = n => { const d = new Date(); d.setDate(d.getDate() + n); return localDate(d); }, ms = dd(-4), me2 = dd(15), M = [['Mateo','#f97316',5,2640],['Alex','#22c55e',5,2310],['Gabi','#a78bfa',4,1980],['Leo','#38bdf8',3,1220],['Sofia','#facc15',2,760],['Kai','#ef4444',1,240]];
+  CH.list.unshift({id:'demo-msa', name:'MSA Winter Break Challenge', blurb:'Every MSA player. Most XP over the break wins.', starts:ms, ends:me2, org:'msa', scoring:'total', prize:'A prize from Coach James', status:'joined', members:M.length});
+  CH.boards['demo-msa'] = {starts:ms, ends:me2, scoring:'total', rows:M.map(([n,c,d,x]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:0, age_group:'U11', me:n === 'Alex'})), last:null, week:wk};
   CH.boards.founders = {starts:'2026-10-01', rows:R.map(([n,c,d,x,t]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:t, streak:d, last_log:localDate(), age_group:'U10', me:n === 'Alex'})), last:{nickname:'Mateo', days:6, xp:2100, me:false}, week:wk}; }
 async function loadChallenges(force) {
   const p = currentPlayer; if (!p) return;
-  if (DEMO) { const had = !!CH.list; chDemo(); if (!had && crewScope === 'challenges') renderCrew(); return; }
+  if (DEMO) { const had = !!CH.list; chDemo(); if (!had && crewScope === 'challenges') renderCrew(); renderChHome(); return; }
   if (!deviceToken() && !currentUser) return;
   if (!force && CH.list && Date.now() - CH.at < 60e3) return;
   CH.at = Date.now();
@@ -3605,8 +3624,8 @@ async function loadChallenges(force) {
   const wk = weekDates(0)[0];
   await Promise.all(CH.list.filter(c => c.status === 'joined').map(async c => {
     try { CH.boards[c.id] = {...(await rpc('sfc_challenge_board', {p_token:deviceToken() || null, p_player:p.id, p_challenge:c.id, p_week:wk})), week:wk}; } catch(e) {} }));
-  if (crewScope === 'challenges') renderCrew();
-  renderChampBadge(); if (champTitles() > 0) { checkBadges(); renderBadges(); } chPopups();
+  if (crewScope === 'challenges' || crewScope === 'academy') renderCrew();
+  renderChHome(); renderChampBadge(); if (champTitles() > 0) { checkBadges(); renderBadges(); } chPopups();
 }
 async function askToJoin(id) {
   if (DEMO) { showToast('Demo: this would ask your parent', 'success'); return; }
@@ -3615,8 +3634,15 @@ async function askToJoin(id) {
     showToast(st === 'joined' ? "You're in! 🏆" : 'Sent! Your parent will see it on their dashboard', 'success'); closeChModal(); renderCrew(); }
   catch(e) { showToast('Needs internet. Try again in a bit.', 'error'); }
 }
-function chRow(r, i, started) {
-  const col = r.color || '#4fc3f7', crown = started && i === 0 && r.days > 0 ? '👑' : started ? i + 1 : '';
+function chRow(r, i, started, total) {
+  if (total) { const col = safeCol(r.color), crown = started && i === 0 && r.week_xp > 0 ? '👑' : started ? i + 1 : '';
+    return `<div class="crew-card ch-row" style="margin-bottom:8px;${r.me ? `border-color:${col}` : ''}">
+    <div style="width:20px;color:var(--sub);font-weight:900;text-align:center">${crown}</div>
+    <div class="crew-avatar" style="background:${r.has_avatar && r.avatar ? '#0b1220' : col}">${r.has_avatar && r.avatar ? jerseySVG(kitCfg(r.avatar)) : esc((r.nickname || '?')[0].toUpperCase())}</div>
+    <div style="min-width:0"><div class="crew-name">${esc(r.nickname)}${r.me ? ' <span class="bot-tag" style="background:var(--accent);color:#fff">YOU</span>' : ''}</div>
+      <div class="crew-rank">${esc(r.age_group || '')}${started ? ` · ${+r.days || 0} day${+r.days === 1 ? '' : 's'} trained` : ''}</div></div>
+    ${started ? `<div class="ch-days"><b>${(+r.week_xp || 0).toLocaleString()}</b><span>XP</span></div>` : ''}</div>`; }
+  const col = safeCol(r.color), crown = started && i === 0 && r.days > 0 ? '👑' : started ? i + 1 : '';
   return `<div class="crew-card ch-row" style="margin-bottom:8px;${r.me ? `border-color:${col}` : ''}">
     <div style="width:20px;color:var(--sub);font-weight:900;text-align:center">${crown}</div>
     <div class="crew-avatar" style="background:${r.has_avatar && r.avatar ? '#0b1220' : col}">${r.has_avatar && r.avatar ? jerseySVG(kitCfg(r.avatar)) : esc((r.nickname || '?')[0].toUpperCase())}</div>
@@ -3634,6 +3660,7 @@ function renderChallenges(tabs) {
     if (c.status !== 'joined') return `<div class="ch-card">${head}
       <div class="ch-meta">${started ? 'Running now' : 'Kicks off ' + chFmtDate(c.starts)} · ${c.members ? c.members + ' kid' + (c.members === 1 ? '' : 's') + ' in' : 'be one of the first in'}</div>
       ${c.status === 'requested' ? `<div class="ch-wait">⏳ Waiting for your parent to say yes</div>` : `<button class="start-btn" style="margin-top:12px" onclick="askToJoin('${c.id}')"><b>🙋 ASK MY PARENT TO JOIN</b><span>Your parent approves it on their dashboard</span></button>`}</div>`;
+    if (c.scoring === 'total') return chTotalCard(c, B);
     if (!B) return `<div class="ch-card">${head}<div class="crew-empty">Loading…</div></div>`;
     const rows = B.rows || [], days = Math.ceil((new Date(c.starts + 'T12:00') - new Date(localDate() + 'T12:00')) / 864e5), left = 6 - dayIdxThisWeek();
     return `<div class="ch-card">${head}
@@ -3642,6 +3669,36 @@ function renderChallenges(tabs) {
         : `<div class="ch-count">Kicks off ${chFmtDate(c.starts)}${days > 0 ? ` · ${days} day${days === 1 ? '' : 's'} to go` : ''}</div><div class="ch-meta">You're in. ${rows.length} kid${rows.length === 1 ? '' : 's'} so far.</div>`}
       ${(started ? rows : [...rows].sort((a, b) => (a.nickname || '').localeCompare(b.nickname || ''))).map((r, i) => chRow(r, i, started)).join('')}</div>`;
   }).join('');
+}
+// Org challenge: everyone in the academy is in, total XP from start to end wins
+function chDaysLeft(c) { return Math.round((new Date(c.ends + 'T12:00') - new Date(localDate() + 'T12:00')) / 864e5); }
+function chShort(d) { return new Date(d + 'T12:00').toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+function chPrize(c) { return c.prize || 'A prize from Coach James'; }
+function chTotalCard(c, B) {
+  const started = chStarted(c), over = localDate() > c.ends, left = chDaysLeft(c), rows = (B && B.rows) || [];
+  const crest = c.org === 'msa' ? '<img class="ch-crest" src="/brand/msa-shield.png" alt="">' : '🏆 ';
+  const head = `<div class="ch-head"><div class="ch-name">${crest}${esc(c.name.toUpperCase())}</div><div class="ch-sub">${esc(c.blurb || '')}</div></div>`;
+  const prizeBox = `<div class="ch-prize">🎁 <b>WINNER GETS:</b> ${esc(chPrize(c))}</div>`;
+  const win = rows[0] && rows[0].week_xp > 0 ? rows[0] : null;
+  const meta = over ? (win ? `<div class="ch-final">👑 FINAL · ${win.me ? 'YOU WON IT!' : esc(win.nickname) + ' wins'} · ${(+win.week_xp).toLocaleString()} XP</div>` : '<div class="ch-final">FINAL</div>')
+    : started ? `<div class="ch-meta">Most XP from ${chShort(c.starts)} to ${chShort(c.ends)} wins · only XP earned since ${chShort(c.starts)} counts · <b>${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day!'}</b></div>`
+    : `<div class="ch-count">Kicks off ${chFmtDate(c.starts)}</div><div class="ch-meta">You're already in. ${rows.length || c.members || ''} players ready. Runs through ${chFmtDate(c.ends)}.</div>`;
+  if (!B) return `<div class="ch-card ch-org">${head}${prizeBox}<div class="crew-empty">Loading…</div></div>`;
+  return `<div class="ch-card ch-org">${head}${prizeBox}${meta}
+    ${(started ? rows : [...rows].sort((a, b) => (a.nickname || '').localeCompare(b.nickname || ''))).map((r, i) => chRow(r, i, started, true)).join('')}</div>`;
+}
+// Academy tab: the academy's own challenge sits on top of the weekly board
+function chAcademyCards() { return ((typeof CH !== 'undefined' && CH.list) || []).filter(c => c.scoring === 'total' && c.org && c.status === 'joined').map(c => chTotalCard(c, CH.boards[c.id])).join(''); }
+function chOpen() { crewScope = acadProgs().length ? 'academy' : 'challenges'; switchTab('crew'); renderCrew(); }
+function renderChHome() {
+  const el = document.getElementById('chHome'); if (!el) return;
+  const c = ((typeof CH !== 'undefined' && CH.list) || []).find(x => x.scoring === 'total' && x.status === 'joined'), B = c && CH.boards[c.id];
+  if (!c) { el.innerHTML = ''; return; }
+  const rows = (B && B.rows) || [], i = rows.findIndex(r => r.me), me = rows[i], started = chStarted(c), over = localDate() > c.ends, left = chDaysLeft(c);
+  const s = over ? 'Final results are in 👑' : !started ? `Starts ${chFmtDate(c.starts)} · you're in` : me && me.week_xp > 0 ? `You're #${i + 1} of ${rows.length} · ${(+me.week_xp).toLocaleString()} XP` : 'Train today to get on the board';
+  const x = `🎁 ${esc(chPrize(c))}${started && !over ? ` · ${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day!'}` : ''}`;
+  el.innerHTML = `<button class="ch-home" onclick="chOpen()">${c.org === 'msa' ? '<img src="/brand/msa-shield.png" alt="">' : '<span style="font-size:28px">🏆</span>'}
+    <div style="min-width:0"><div class="t">${esc(c.name.toUpperCase())}</div><div class="s">${s}</div><div class="x">${x}</div></div><span class="go">›</span></button>`;
 }
 function renderChampBadge() {
   const el = document.getElementById('profileChamp'); if (!el) return;
@@ -3658,6 +3715,20 @@ function chPopups() {
   if (document.getElementById('app').style.display === 'flex' && rewardPopups()) return;
   const p = currentPlayer; if (!p || DEMO || TOUR.on || !CH.list || document.getElementById('app').style.display !== 'flex') return;
   const wk = weekDates(0)[0];
+  for (const c of CH.list) {   // org challenge: one kickoff pop-up, one final pop-up
+    if (c.scoring !== 'total' || c.status !== 'joined') continue;
+    const over = localDate() > c.ends, k = `sfc_chkick_${c.id}_${over ? 'end' : 'go'}_${p.id}`, B = CH.boards[c.id];
+    if (localStorage.getItem(k) || (over && !(B && B.rows))) continue;
+    localStorage.setItem(k, '1');
+    const win = over && B.rows[0] && B.rows[0].week_xp > 0 ? B.rows[0] : null, crest = c.org === 'msa' ? '<img src="/brand/msa-shield.png" alt="" style="width:64px;height:64px;object-fit:contain">' : '🏆';
+    return chModal(over ? `<div class="ch-pop"><div class="ch-big">👑</div><div class="ch-kicker">${esc(c.name.toUpperCase())} · FINAL</div>
+        <div class="ch-title">${win ? (win.me ? 'YOU WON IT!' : esc(win.nickname)) : "THAT'S A WRAP"}</div><div class="ch-stat">${win ? (+win.week_xp).toLocaleString() + ' XP' : ''}</div>
+        <div class="ch-sub2">Thanks for training over the break. See you back at practice.</div><button class="modal-save-btn" onclick="closeChModal();chOpen()">SEE FINAL BOARD</button></div>`
+      : `<div class="ch-pop"><div class="ch-big">${crest}</div><div class="ch-kicker">${chStarted(c) ? 'RUNNING NOW' : 'STARTS ' + chFmtDate(c.starts).toUpperCase()} · YOU'RE IN</div>
+        <div class="ch-title">${esc(c.name.toUpperCase())}</div><div class="ch-sub2">Most XP from ${chShort(c.starts)} to ${chShort(c.ends)} wins. Only XP earned during the challenge counts. Every touch, juggle and session adds up.</div>
+        <div class="ch-stat">🎁 ${esc(chPrize(c))}</div>
+        <button class="modal-save-btn" onclick="closeChModal();chOpen()">SEE THE BOARD</button><button class="ch-later" onclick="closeChModal()">Let's go</button></div>`);
+  }
   for (const c of CH.list) {   // Monday recap first
     const B = CH.boards[c.id], k = `sfc_recap_${c.id}_${wk}_${p.id}`;
     if (c.status === 'joined' && B && B.last && B.last.days && !localStorage.getItem(k)) { localStorage.setItem(k, '1');
@@ -3705,7 +3776,7 @@ function renderSquads(tabs) {
   const left = 6 - dayIdxThisWeek(), B = SQ.boards[sel.id];
   const body = sel.status !== 'joined' ? `<div class="ch-wait">⏳ Waiting for your parent to say yes</div>`
     : !B ? '<div class="crew-empty">Loading…</div>'
-    : `<div class="ch-meta">This week's XP · resets Monday · ${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day!'}</div>` + B.map((r, i) => { const col = r.color || '#4fc3f7';
+    : `<div class="ch-meta">This week's XP · resets Monday · ${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day!'}</div>` + B.map((r, i) => { const col = safeCol(r.color);
       return `<div class="crew-card ch-row" style="margin-bottom:8px;${r.me ? `border-color:${col}` : ''}"><div style="width:20px;color:var(--sub);font-weight:900;text-align:center">${i === 0 && r.week_xp > 0 ? '👑' : i + 1}</div>
         <div class="crew-avatar" style="background:${r.has_avatar && r.avatar ? '#0b1220' : col}">${r.has_avatar && r.avatar ? jerseySVG(kitCfg(r.avatar)) : esc((r.nickname || '?')[0].toUpperCase())}</div>
         <div style="min-width:0"><div class="crew-name">${esc(r.nickname)}${r.me ? ' <span class="bot-tag" style="background:var(--accent);color:#fff">YOU</span>' : ''}</div><div class="crew-rank">${esc(r.age_group || '')} · ${r.days}/7 days</div></div>
@@ -3753,13 +3824,20 @@ async function setSquad(pid, sid, join, btn) {
 }
 // Parent dashboard: approve kids into challenges
 let PCH = null;
+let PORG = [];   // academy challenges (e.g. MSA winter break): where each kid stands, for parents
 async function loadParentChallenges(el) {
   if (!el) return; if (PCH) paintParentChallenges(el);
   try { PCH = await rpc('sfc_family_challenges', {}) || []; paintParentChallenges(el); } catch(e) {}
+  try { const wk = weekDates(0)[0], out = [];
+    for (const k of players) { const L = (await rpc('sfc_challenges_for', {p_token:null, p_player:k.id}) || []).filter(c => c.scoring === 'total' && c.status === 'joined');
+      for (const c of L) { const B = await rpc('sfc_challenge_board', {p_token:null, p_player:k.id, p_challenge:c.id, p_week:wk}), rows = (B && B.rows) || [], i = rows.findIndex(r => r.me);
+        out.push({c, kid:k.name, rank:i + 1, of:rows.length, xp:i >= 0 ? +rows[i].week_xp || 0 : 0, days:i >= 0 ? +rows[i].days || 0 : 0}); } }
+    PORG = out; paintParentChallenges(el); } catch(e) {}
 }
 function paintParentChallenges(el) {
   const kidsById = Object.fromEntries(players.map(k => [k.id, k]));
-  el.innerHTML = (PCH || []).map(c => {
+  el.innerHTML = PORG.map(o => { const c = o.c, started = chStarted(c), over = localDate() > c.ends, left = chDaysLeft(c);
+    return `<div class="ch-pline">🏆 <b>${esc(c.name)}</b> · ${esc(o.kid)}: ${!started ? `starts ${chFmtDate(c.starts)}, already in` : o.xp > 0 ? `#${o.rank} of ${o.of} · ${o.xp.toLocaleString()} XP · ${o.days} day${o.days === 1 ? '' : 's'} trained` : 'no XP yet, first session gets them on the board'}${started && !over ? ` · ${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day'}` : over ? ' · final' : ''}</div>`; }).join('') + (PCH || []).map(c => {
     const ids = Object.keys(c.kids || {}).filter(id => kidsById[id]); if (!ids.length) return '';
     const st = id => c.kids[id], open = ids.some(id => st(id) === 'none' || st(id) === 'requested'), manage = el.dataset.manage === c.id;
     if (!open && !manage) { const inn = ids.filter(id => st(id) === 'joined').map(id => esc(kidsById[id].name));
@@ -3870,19 +3948,20 @@ function capDailyXP(id, date, xp, cap=DAILY_XP_CAP) {
 }
 
 // Jersey SVG (generic kit, no crests / names / logos)
+function safeCol(c, d) { return /^#[0-9a-fA-F]{3,8}$/.test(c || '') ? c : (d || '#4fc3f7'); }
 function jerseySVG(cfg, locked) {
-  const pc = locked ? '#1f2937' : cfg.primary, tc = locked ? '#374151' : cfg.trim;
+  const pc = locked ? '#1f2937' : safeCol(cfg.primary), tc = locked ? '#374151' : safeCol(cfg.trim, '#ffffff');
   const body = 'M30 20 L42 13 Q50 20 58 13 L70 20 L88 33 L79 47 L70 42 L70 90 L30 90 L30 42 L21 47 L12 33 Z';
   let pattern = '';
   if (!locked && cfg.pattern==='stripes') pattern = `<g clip-path="url(#jc)"><rect x="38" y="0" width="8" height="100" fill="${tc}" opacity=".55"/><rect x="54" y="0" width="8" height="100" fill="${tc}" opacity=".55"/></g>`;
   if (!locked && cfg.pattern==='sash') pattern = `<g clip-path="url(#jc)"><path d="M20 30 L34 20 L84 92 L70 100 Z" fill="${tc}" opacity=".55"/></g>`;
   if (!locked && cfg.pattern==='samba') pattern = `<g clip-path="url(#jc)"><path d="M30 55 Q26 70 30 90 L33 90 Q30 70 34 55Z" fill="#2dd4bf" opacity=".8"/><path d="M70 55 Q74 70 70 90 L67 90 Q70 70 66 55Z" fill="#2dd4bf" opacity=".8"/></g>`;
-  const num = locked ? '?' : (cfg.number||'');
+  const num = locked ? '?' : String(cfg.number||'').replace(/[^0-9A-Za-z]/g, '').slice(0, 3);
   return `<svg viewBox="0 0 100 100"><defs><clipPath id="jc"><path d="${body}"/></clipPath></defs>
     <path d="${body}" fill="${pc}" stroke="${locked?'#4b5563':'rgba(0,0,0,.25)'}" stroke-width="1.5"/>${pattern}
     <path d="M42 13 Q50 26 58 13 L56 13 Q50 22 44 13Z" fill="${tc}"/>
     <path d="M12 33 L16 27 L23 41 L21 47Z M88 33 L84 27 L77 41 L79 47Z" fill="${tc}"/>
-    <text x="50" y="68" text-anchor="middle" font-size="${locked?30:26}" font-weight="900" font-family="-apple-system,Arial" fill="${locked?'#6b7280':(cfg.numColor||tc)}">${num}</text>
+    <text x="50" y="68" text-anchor="middle" font-size="${locked?30:26}" font-weight="900" font-family="-apple-system,Arial" fill="${locked?'#6b7280':safeCol(cfg.numColor, tc)}">${num}</text>
     ${locked?'<text x="50" y="86" text-anchor="middle" font-size="12">🔒</text>':''}</svg>`;
 }
 function getAvatar(p, color) {
@@ -4250,7 +4329,7 @@ function juggleMin(p) {
 // Juggles count on their own: touches, quest, daily-minimum bonus, PB, streak. No session needed.
 function jugDay(p) { return parseInt(localStorage.getItem(`sfc_jugtot_${p.id}_${localDate()}`) || '0'); }
 function saveJuggles() {
-  const p = currentPlayer, today = localDate(), add = parseInt(document.getElementById('juggleToday').value) || 0, row = parseInt(document.getElementById('juggleStreak').value) || 0;
+  const p = currentPlayer, today = localDate(), add = Math.min(Math.max(parseInt(document.getElementById('juggleToday').value) || 0, 0), 5000), row = Math.min(Math.max(parseInt(document.getElementById('juggleStreak').value) || 0, 0), 5000);
   if (!add && !row) return showToast('Type how many juggles first', 'error');
   const total = jugDay(p) + add; localStorage.setItem(`sfc_jugtot_${p.id}_${today}`, String(total));
   const touches = capTouches(p, add, today), jKey = `sfc_jugglemin_hit_${p.id}_${today}`, bonus = total >= juggleMin(p) && !localStorage.getItem(jKey) ? JUGGLE_BONUS_XP : 0;
