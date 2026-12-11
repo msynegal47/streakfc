@@ -69,6 +69,17 @@ $b$ || a);
   execute d;
 end $do$;
 
+-- parent dashboard opt-in list: global challenges only (academy ones are automatic and shown separately)
+create or replace function public.sfc_family_challenges()
+ RETURNS json LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+  select coalesce(json_agg(json_build_object('id', c.id, 'name', c.name, 'blurb', c.blurb, 'starts', c.starts,
+    'kids', (select coalesce(json_object_agg(p.id, coalesce(m.status, 'none')), '{}'::json) from public.sfc_players p
+             left join public.sfc_challenge_members m on m.player_id = p.id and m.challenge_id = c.id
+             where p.family_id = public.sfc_my_family() and not p.archived))), '[]'::json)
+  from public.sfc_challenges c where c.active and c.org is null and (c.ends is null or c.ends >= current_date) and public.sfc_my_family() is not null
+$function$;
+
 -- the MSA winter break challenge (Wed Dec 16 to Sun Jan 4). Prize text can be updated any time.
 insert into public.sfc_challenges(id, name, blurb, starts, ends, active, org, prize, scoring)
 values ('msa-winter-26', 'MSA Winter Break Challenge', 'Every MSA player is in. Most XP over the break wins. Only XP earned from Dec 16 counts.',

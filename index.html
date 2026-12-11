@@ -3821,13 +3821,20 @@ async function setSquad(pid, sid, join, btn) {
 }
 // Parent dashboard: approve kids into challenges
 let PCH = null;
+let PORG = [];   // academy challenges (e.g. MSA winter break): where each kid stands, for parents
 async function loadParentChallenges(el) {
   if (!el) return; if (PCH) paintParentChallenges(el);
   try { PCH = await rpc('sfc_family_challenges', {}) || []; paintParentChallenges(el); } catch(e) {}
+  try { const wk = weekDates(0)[0], out = [];
+    for (const k of players) { const L = (await rpc('sfc_challenges_for', {p_token:null, p_player:k.id}) || []).filter(c => c.scoring === 'total' && c.status === 'joined');
+      for (const c of L) { const B = await rpc('sfc_challenge_board', {p_token:null, p_player:k.id, p_challenge:c.id, p_week:wk}), rows = (B && B.rows) || [], i = rows.findIndex(r => r.me);
+        out.push({c, kid:k.name, rank:i + 1, of:rows.length, xp:i >= 0 ? +rows[i].week_xp || 0 : 0, days:i >= 0 ? +rows[i].days || 0 : 0}); } }
+    PORG = out; paintParentChallenges(el); } catch(e) {}
 }
 function paintParentChallenges(el) {
   const kidsById = Object.fromEntries(players.map(k => [k.id, k]));
-  el.innerHTML = (PCH || []).map(c => {
+  el.innerHTML = PORG.map(o => { const c = o.c, started = chStarted(c), over = localDate() > c.ends, left = chDaysLeft(c);
+    return `<div class="ch-pline">🏆 <b>${esc(c.name)}</b> · ${esc(o.kid)}: ${!started ? `starts ${chFmtDate(c.starts)}, already in` : o.xp > 0 ? `#${o.rank} of ${o.of} · ${o.xp.toLocaleString()} XP · ${o.days} day${o.days === 1 ? '' : 's'} trained` : 'no XP yet, first session gets them on the board'}${started && !over ? ` · ${left ? left + ' day' + (left === 1 ? '' : 's') + ' left' : 'last day'}` : over ? ' · final' : ''}</div>`; }).join('') + (PCH || []).map(c => {
     const ids = Object.keys(c.kids || {}).filter(id => kidsById[id]); if (!ids.length) return '';
     const st = id => c.kids[id], open = ids.some(id => st(id) === 'none' || st(id) === 'requested'), manage = el.dataset.manage === c.id;
     if (!open && !manage) { const inn = ids.filter(id => st(id) === 'joined').map(id => esc(kidsById[id].name));
