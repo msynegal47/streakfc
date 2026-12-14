@@ -18,7 +18,7 @@
   --bg3:   #151d2e;
   --border:#1e2a3d;
   --text:  #e8edf5;
-  --sub:   #6b7fa0;
+  --sub:   #8a9bbb;
   --accent:#f97316;
   --green: #22c55e;
   --red:   #ef4444;
@@ -56,6 +56,11 @@ body.hw .confetti.hw-e{width:auto;height:auto;background:none!important;font-siz
 }
 
 /* ── SCREENS ── */
+:where(button.path-card,button.pack,button.portal-title){appearance:none;-webkit-appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;letter-spacing:inherit;line-height:inherit;display:block;width:100%;cursor:pointer}
+:where(h1){margin:0;font:inherit}
+main#main{height:100%}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #4fc3f7;outline-offset:2px}
 .screen{display:none;flex-direction:column;height:100%;position:relative;z-index:1}
 .screen.active{display:flex}
 
@@ -92,7 +97,7 @@ body.hw .confetti.hw-e{width:auto;height:auto;background:none!important;font-siz
 .landing-divider::before,.landing-divider::after{content:'';flex:1;height:1px;background:var(--border)}
 
 .path-card {
-  width:100%;max-width:320px;
+  width:100%;max-width:320px;text-align:left;
   background:var(--bg2);border:1px solid var(--border);border-radius:18px;
   padding:24px 20px;cursor:pointer;transition:border-color .2s,transform .1s;
   display:flex;flex-direction:column;gap:8px;
@@ -1244,12 +1249,12 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 <!-- Pack reveal / done-for-today overlay -->
 <div id="reveal">
   <div class="rays"></div>
-  <div class="pack" onclick="flipPack()">
-    <div class="pack-inner">
-      <div class="pack-face pack-back"><img src="/logo.png" alt=""><div class="pack-back-txt">TAP TO OPEN</div></div>
+  <button type="button" class="pack" onclick="flipPack()" aria-label="Open your reward pack">
+    <span class="pack-inner" style="display:block">
+      <span class="pack-face pack-back"><img src="/logo.png" alt=""><span class="pack-back-txt">TAP TO OPEN</span></span>
       <div class="pack-face pack-front" id="rvFront"></div>
-    </div>
-  </div>
+    </span>
+  </button>
   <div class="done-wrap" id="doneWrap"></div>
   <button class="rv-continue" onclick="nextReveal()">CONTINUE</button>
 </div>
@@ -1295,7 +1300,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     <div class="modal-sub" id="rewardModalSub">Pick a real reward and how many training days it takes.</div>
     <div class="opt-row" id="rewardPresets"></div>
     <div class="field-lbl">REWARD</div>
-    <input class="auth-input" id="rewardName" placeholder="e.g. New cleats" style="margin:6px 0 14px">
+    <input class="auth-input" id="rewardName" aria-label="Reward" placeholder="e.g. New cleats" style="margin:6px 0 14px">
     <div class="field-lbl">THE CHALLENGE</div>
     <div id="rewardDays"></div>
     <button class="modal-save-btn" onclick="saveReward()">SET CHALLENGE</button>
@@ -1304,25 +1309,26 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   </div>
 </div>
 
+<main id="main">
 <!-- ─────────────── LANDING ─────────────── -->
 <div class="screen active" id="landing">
   <img class="landing-mark" src="/logo.png" alt="StreakFC">
-  <div class="landing-logo">STREAKFC</div>
+  <h1 class="landing-logo">STREAKFC</h1>
   <div class="landing-tagline">Train. Track. Dominate.</div>
 
-  <div class="path-card player-path" onclick="showPlayerPinEntry()">
-    <div class="path-card-icon">⚽</div>
-    <div class="path-card-title">PLAYER LOGIN</div>
-    <div class="path-card-desc" id="playerPathDesc">Pick your name and enter your PIN. First time on this phone? Enter your team code from your coach, or a family code from a parent.</div>
-  </div>
+  <button type="button" class="path-card player-path" onclick="showPlayerPinEntry()">
+    <span class="path-card-icon" aria-hidden="true">⚽</span>
+    <span class="path-card-title">PLAYER LOGIN</span>
+    <span class="path-card-desc" id="playerPathDesc">Pick your name and enter your PIN. First time on this phone? Enter your team code from your coach, or a family code from a parent.</span>
+  </button>
 
   <div class="landing-divider">or</div>
 
-  <div class="path-card parent-path" onclick="showParentAuth()">
-    <div class="path-card-icon">👋</div>
-    <div class="path-card-title">PARENT / COACH</div>
-    <div class="path-card-desc">New here? Start here. Create your family, add players, set PINs, and track progress.</div>
-  </div>
+  <button type="button" class="path-card parent-path" onclick="showParentAuth()">
+    <span class="path-card-icon" aria-hidden="true">👋</span>
+    <span class="path-card-title">PARENT / COACH</span>
+    <span class="path-card-desc">New here? Start here. Create your family, add players, set PINs, and track progress.</span>
+  </button>
   <button class="demo-link" onclick="startDemo()">👀 Just looking? Try the demo player</button>
   <div style="margin-top:18px;font-size:12px;color:var(--sub)"><a href="/privacy.html" style="color:var(--sub)">Privacy</a> · <a href="/terms.html" style="color:var(--sub)">Terms</a></div>
 </div>
@@ -1333,7 +1339,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     <svg viewBox="0 0 16 16"><polyline points="10,3 4,8 10,13"/></svg>
     BACK
   </button>
-  <div class="pin-select-label" id="rosterLabel">WHO'S TRAINING?</div>
+  <h1 class="pin-select-label" id="rosterLabel">WHO'S TRAINING?</h1>
   <div class="player-pin-cards" id="playerPinCards">
     <!-- populated dynamically -->
   </div>
@@ -1347,17 +1353,17 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     </div>
     <div class="pin-error" id="ppError"></div>
     <div class="keypad">
-      <button class="key-btn" onclick="ppTap('1')">1</button>
-      <button class="key-btn" onclick="ppTap('2')">2</button>
-      <button class="key-btn" onclick="ppTap('3')">3</button>
-      <button class="key-btn" onclick="ppTap('4')">4</button>
-      <button class="key-btn" onclick="ppTap('5')">5</button>
-      <button class="key-btn" onclick="ppTap('6')">6</button>
-      <button class="key-btn" onclick="ppTap('7')">7</button>
-      <button class="key-btn" onclick="ppTap('8')">8</button>
-      <button class="key-btn" onclick="ppTap('9')">9</button>
-      <button class="key-btn" onclick="ppTap('0')">0</button>
-      <button class="key-btn del" onclick="ppDel()">⌫</button>
+      <button class="key-btn" onclick="ppTap('1')" aria-label="Digit 1">1</button>
+      <button class="key-btn" onclick="ppTap('2')" aria-label="Digit 2">2</button>
+      <button class="key-btn" onclick="ppTap('3')" aria-label="Digit 3">3</button>
+      <button class="key-btn" onclick="ppTap('4')" aria-label="Digit 4">4</button>
+      <button class="key-btn" onclick="ppTap('5')" aria-label="Digit 5">5</button>
+      <button class="key-btn" onclick="ppTap('6')" aria-label="Digit 6">6</button>
+      <button class="key-btn" onclick="ppTap('7')" aria-label="Digit 7">7</button>
+      <button class="key-btn" onclick="ppTap('8')" aria-label="Digit 8">8</button>
+      <button class="key-btn" onclick="ppTap('9')" aria-label="Digit 9">9</button>
+      <button class="key-btn" onclick="ppTap('0')" aria-label="Digit 0">0</button>
+      <button class="key-btn del" onclick="ppDel()" aria-label="Delete last digit">⌫</button>
     </div>
     <button class="pin-back" style="position:relative;top:auto;left:auto;margin-top:24px;font-size:12px" onclick="backToPlayerSelect()">← SWITCH PLAYER</button>
   </div>
@@ -1374,13 +1380,13 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="auth-card">
     <div class="auth-logo">STREAKFC</div>
     <div class="auth-eyebrow" id="authEyebrow">Parent / Coach</div>
-    <div class="auth-title" id="authTitle">Sign in or get started</div>
+    <h1 class="auth-title" id="authTitle">Sign in or get started</h1>
     <div class="auth-desc" id="authDesc">New or returning, same step: enter your email and we'll send a 6-digit code. Type it here, no password.</div>
-    <input class="auth-input" id="emailInput" type="email" inputmode="email" placeholder="your@email.com" autocomplete="email"
+    <input class="auth-input" id="emailInput" aria-label="Email" type="email" inputmode="email" placeholder="your@email.com" autocomplete="email"
       onkeydown="if(event.key==='Enter')sendMagicLink()">
     <button class="auth-btn" id="sendBtn" onclick="sendMagicLink()">SEND CODE</button>
     <div id="codeWrap" style="display:none;width:100%;flex-direction:column;gap:12px">
-      <input class="auth-input" id="codeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+      <input class="auth-input" id="codeInput" aria-label="Sign-in code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8"
         autocomplete="one-time-code" placeholder="••••••"
         style="text-align:center;font-size:24px;font-weight:800;letter-spacing:8px"
         oninput="this.value=this.value.replace(/\D/g,'')"
@@ -1399,6 +1405,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
       BACK
     </button>
   </div>
+  <h1 class="sr-only">Join your team</h1>
   <div class="team-wrap" id="teamWrap"></div>
 </div>
 
@@ -1412,9 +1419,9 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="auth-card">
     <div class="auth-logo">STREAKFC</div>
     <div class="auth-eyebrow">Player device setup</div>
-    <div class="auth-title">Enter your team or family code</div>
+    <h1 class="auth-title">Enter your team or family code</h1>
     <div class="auth-desc"><b>Team code</b> (like NL-4BC1): your coach gives you this. <b>Family code</b>: a parent gets it from their dashboard. You only do this once on this phone.</div>
-    <input class="auth-input" id="pairInput" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="NL-4BC1"
+    <input class="auth-input" id="pairInput" aria-label="Team or family code" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="NL-4BC1"
       style="text-align:center;font-size:24px;font-weight:900;letter-spacing:5px;text-transform:uppercase"
       oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')" onkeydown="if(event.key==='Enter')pairDevice()">
     <button class="auth-btn" id="pairBtn" onclick="pairDevice()">CONNECT</button>
@@ -1427,7 +1434,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="auth-card" style="gap:14px;margin:0 auto;max-width:100%">
     <img src="/logo.png" alt="" style="width:86px;margin:0 auto">
     <div class="auth-eyebrow" id="kiEyebrow">You're invited to train</div>
-    <div class="auth-title">Put StreakFC on your home screen</div>
+    <h1 class="auth-title">Put StreakFC on your home screen</h1>
     <div class="a2hs">
       <div><b>1</b>Tap the <b>Share</b> button <span class="shr">⬆︎</span> at the bottom of Safari (top right on iPad).</div>
       <div><b>2</b>Scroll down and tap <b>Add to Home Screen</b>. (Don't see it? Tap <b>More</b> first.)</div>
@@ -1444,7 +1451,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="portal-header">
     <div class="portal-header-left">
       <div class="portal-greeting" id="onboardStep">SETUP</div>
-      <div class="portal-title" id="onboardTitle">WELCOME</div>
+      <h1 class="portal-title" id="onboardTitle">WELCOME</h1>
     </div>
     <button class="portal-logout-btn" id="onboardBack" onclick="loadParent()" style="display:none">DONE</button>
   </div>
@@ -1458,10 +1465,10 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     PLAYERS
   </button>
   <div style="font-size:11px;letter-spacing:3px;color:var(--sub);margin-bottom:8px">PARENT MODE</div>
-  <div style="font-size:22px;font-weight:900;margin-bottom:24px">Enter parent passcode</div>
+  <h1 style="font-size:22px;font-weight:900;margin-bottom:24px">Enter parent passcode</h1>
   <div class="pin-dots" id="pcDots"><div class="pin-dot" id="pc0"></div><div class="pin-dot" id="pc1"></div><div class="pin-dot" id="pc2"></div><div class="pin-dot" id="pc3"></div><div class="pin-dot" id="pc4"></div><div class="pin-dot" id="pc5"></div></div>
   <div class="pin-error" id="pcError"></div>
-  <div class="keypad"><button class="key-btn" onclick="pcTap('1')">1</button><button class="key-btn" onclick="pcTap('2')">2</button><button class="key-btn" onclick="pcTap('3')">3</button><button class="key-btn" onclick="pcTap('4')">4</button><button class="key-btn" onclick="pcTap('5')">5</button><button class="key-btn" onclick="pcTap('6')">6</button><button class="key-btn" onclick="pcTap('7')">7</button><button class="key-btn" onclick="pcTap('8')">8</button><button class="key-btn" onclick="pcTap('9')">9</button><button class="key-btn" style="visibility:hidden"></button><button class="key-btn" onclick="pcTap('0')">0</button><button class="key-btn del" onclick="pcDel()">⌫</button></div>
+  <div class="keypad"><button class="key-btn" onclick="pcTap('1')" aria-label="Digit 1">1</button><button class="key-btn" onclick="pcTap('2')" aria-label="Digit 2">2</button><button class="key-btn" onclick="pcTap('3')" aria-label="Digit 3">3</button><button class="key-btn" onclick="pcTap('4')" aria-label="Digit 4">4</button><button class="key-btn" onclick="pcTap('5')" aria-label="Digit 5">5</button><button class="key-btn" onclick="pcTap('6')" aria-label="Digit 6">6</button><button class="key-btn" onclick="pcTap('7')" aria-label="Digit 7">7</button><button class="key-btn" onclick="pcTap('8')" aria-label="Digit 8">8</button><button class="key-btn" onclick="pcTap('9')" aria-label="Digit 9">9</button><button class="key-btn" style="visibility:hidden" aria-hidden="true" tabindex="-1"></button><button class="key-btn" onclick="pcTap('0')" aria-label="Digit 0">0</button><button class="key-btn del" onclick="pcDel()" aria-label="Delete last digit">⌫</button></div>
   <button class="pin-back" style="position:relative;top:auto;left:auto;margin-top:20px;font-size:12px" onclick="forgotPasscode()">Forgot? Sign in with email</button>
 </div>
 <div id="pin-screen" style="display:none"></div>
@@ -1484,7 +1491,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="portal-header">
     <div class="portal-header-left">
       <div class="portal-greeting">PARENT DASHBOARD</div>
-      <div class="portal-title" id="portalTitle" onclick="betaTap()">YOUR CREW</div>
+      <h1 style="margin:0"><button type="button" class="portal-title" id="portalTitle" onclick="betaTap()">YOUR CREW</button></h1>
     </div>
     <button class="portal-logout-btn" onclick="logout()">SIGN OUT</button>
   </div>
@@ -1523,7 +1530,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="top-bar">
     <div class="top-bar-left">
       <div class="top-clock" id="clockHome"></div>
-      <div class="top-player" id="appPlayerName"></div>
+      <h1 class="top-player" id="appPlayerName"></h1>
       <div class="top-streak" id="appPlayerStreak"></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center"><button class="play-btn" onclick="playToday()">▶ PLAY</button><button class="logout-btn" onclick="exitToPlayerSelect()" title="Switch player or go to the parent dashboard">↩ EXIT</button></div>
@@ -1571,10 +1578,10 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           </div>
           <div class="rt-row" style="margin-top:12px"><button onclick="openRoutine('warm')">🔥 WARM-UP <span>+10 XP · ~4 min</span></button><button onclick="openRoutine('cool')">🧊 COOL-DOWN <span>+10 XP · ~4 min</span></button></div>
           <button class="start-btn" id="startBtn" onclick="todayMain()"><b id="startLbl">▶ START</b><span id="startSub"></span></button>
-          <button class="rec-link rec-soft" id="recLink" onclick="todayAlt()"></button>
+          <button class="rec-link rec-soft" id="recLink" onclick="todayAlt()" aria-label="Recovery day: start an easy session that keeps your streak"></button>
           </div>
         </div>
-        <button class="bonus-head" id="bonusHead" onclick="toggleBonus()"></button>
+        <button class="bonus-head" id="bonusHead" onclick="toggleBonus()" aria-controls="bonusBody" aria-expanded="false"></button>
         <div id="bonusBody" style="display:none;flex-direction:column;gap:12px">
         <div class="reward-card" id="rewardCard" style="display:none"></div>
         <div class="quest-card" id="questCard"></div>
@@ -1583,10 +1590,10 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
         <div class="today-card jg-card"><div class="today-title" style="margin-bottom:8px">🎯 JUGGLES</div>
           <div class="jg-row">
             <div class="jg-cell"><div class="jg-lbl">🎯 JUGGLES TODAY <span id="juggleMinLbl">0 / 150</span></div>
-              <input class="juggle-input" id="juggleToday" type="number" inputmode="numeric" placeholder="0" min="0" oninput="saveWip();updateJuggleBar()">
+              <input class="juggle-input" id="juggleToday" aria-label="Juggle count today" type="number" inputmode="numeric" placeholder="0" min="0" oninput="saveWip();updateJuggleBar()">
               <div class="touch-bar"><div class="touch-bar-fill" id="juggleBar" style="width:0%;background:linear-gradient(90deg,#22c55e,#86efac)"></div></div></div>
             <div class="jg-cell"><div class="jg-lbl">🔥 BEST IN A ROW <span id="jugglePbBadge">PB: --</span></div>
-              <input class="juggle-input" id="juggleStreak" type="number" inputmode="numeric" placeholder="0" min="0" oninput="saveWip()"></div>
+              <input class="juggle-input" id="juggleStreak" aria-label="Most juggles in a row" type="number" inputmode="numeric" placeholder="0" min="0" oninput="saveWip()"></div>
           </div>
           <button class="jg-save" onclick="saveJuggles()">✓ SAVE JUGGLES <span id="jgDay"></span></button>
         </div>
@@ -1703,6 +1710,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     </div>
   </div>
 </div>
+</main>
 
 <script>
 // ─── CONSTANTS ───────────────────────────────────────
@@ -1710,7 +1718,7 @@ const SB_URL = 'https://zrdtwiuekozfteaurrzp.supabase.co';
 const SB_KEY = 'sb_publishable_KFpa8NmzxgtF_r2UX2se_Q_8UoN1hbc';
 
 const RANKS = [
-  {name:'GRASSROOTS', min:0,     max:500,   color:'#6b7fa0'},
+  {name:'GRASSROOTS', min:0,     max:500,   color:'#8a9bbb'},
   {name:'REC',        min:500,   max:1500,  color:'#22c55e'},
   {name:'SELECT',     min:1500,  max:3500,  color:'#4fc3f7'},
   {name:'ACADEMY',    min:3500,  max:7000,  color:'#a78bfa'},
@@ -2005,12 +2013,12 @@ function paintTeam() {
   if (teamPick) {
     const isNew = teamPick === 'new', r = isNew ? null : R.find(x => x.id === teamPick), taken = r && r.taken;
     w.innerHTML = teamHead() + (isNew ? `<div class="team-q">NOT ON THE LIST? ADD YOURSELF</div>
-        <input class="auth-input" id="tmNick" maxlength="20" placeholder="First name or nickname" autocomplete="off">
-        <select class="auth-input" id="tmAge">${AGE_GROUPS.slice(0,13).map(g => `<option ${g === 'U14' ? 'selected' : ''}>${g}</option>`).join('')}</select>
+        <input class="auth-input" id="tmNick" aria-label="First name or nickname" maxlength="20" placeholder="First name or nickname" autocomplete="off">
+        <select class="auth-input" id="tmAge" aria-label="Age group">${AGE_GROUPS.slice(0,13).map(g => `<option ${g === 'U14' ? 'selected' : ''}>${g}</option>`).join('')}</select>
         <div class="auth-desc" style="margin:4px 0 10px">First name only. No last names.</div>`
       : `<div class="team-q">${taken ? 'WELCOME BACK' : 'IS THIS YOU?'}</div><div class="team-name" style="font-size:30px">${esc(r.nickname)}</div>`) +
       `<div class="team-q">${taken ? 'ENTER YOUR 4-DIGIT PIN' : 'MAKE A 4-DIGIT PIN'}</div>
-      <input class="auth-input team-pin" id="tmPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')teamJoin()">
+      <input class="auth-input team-pin" id="tmPin" aria-label="4-digit PIN" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')teamJoin()">
       <div class="auth-desc" style="margin:4px 0 10px">${taken ? 'Forgot it? A parent can reset it in their StreakFC, or ask your coach.' : "Remember it. You'll use it to log in."}</div>
       <button class="auth-btn" id="tmBtn" onclick="teamJoin()">${taken ? 'LOG IN' : "LET'S GO"}</button><div class="auth-status" id="tmStatus"></div>
       <button class="team-link" onclick="teamPick=null;paintTeam()">← Not you? Pick again</button>`;
@@ -2061,7 +2069,7 @@ function paintKidJoin(open, id) {
   const none = !(currentPlayer.programs || []).length; if (id === 'teamsJoin' && none) open = true;
   el.innerHTML = open ? `<div class="hw-banner" style="background:var(--bg2);border-color:var(--border);color:var(--text)">🏟 <b>Join a team or program</b>
       <div style="font-size:12px;color:var(--sub);margin-top:4px">Enter the code from your coach (like EPA-F410).</div>
-      <input class="auth-input" id="kjCode_${id}" maxlength="12" autocapitalize="characters" placeholder="CODE" style="margin-top:8px;text-transform:uppercase;letter-spacing:3px">
+      <input class="auth-input" id="kjCode_${id}" aria-label="Team code" maxlength="12" autocapitalize="characters" placeholder="CODE" style="margin-top:8px;text-transform:uppercase;letter-spacing:3px">
       <div style="display:flex;gap:8px"><button class="pt-btn" style="padding:8px 14px" onclick="kidJoin('${id}')">JOIN</button>${id === 'teamsJoin' && none ? '' : `<button class="pt-btn ghost" style="padding:8px 14px" onclick="paintKidJoin(false,'${id}')">CANCEL</button>`}</div>
       <div class="auth-status" id="kjStatus_${id}"></div></div>`
     : `<button class="team-link" style="margin:0" onclick="paintKidJoin(true,'${id}')">🏟 ${id === 'teamsJoin' ? "Don't see your team? Enter a team code" : 'Have a team code? Join a team or program'}</button>`;
@@ -2076,8 +2084,8 @@ function paintKidPin(open) {
   const el = document.getElementById('kidPinCard'); if (!el) return;
   if (DEMO || !deviceToken() || !currentPlayer) { el.innerHTML = ''; return; }
   el.innerHTML = open ? `<div class="hw-banner" style="background:var(--bg2);border-color:var(--border);color:var(--text)">🔐 <b>Change your PIN</b>
-      <input class="auth-input team-pin" id="kpOld" type="password" inputmode="numeric" maxlength="4" placeholder="Current PIN" oninput="this.value=this.value.replace(/\D/g,'')" style="margin-top:8px">
-      <input class="auth-input team-pin" id="kpNew" type="password" inputmode="numeric" maxlength="4" placeholder="New PIN" oninput="this.value=this.value.replace(/\D/g,'')">
+      <input class="auth-input team-pin" id="kpOld" aria-label="Current PIN" type="password" inputmode="numeric" maxlength="4" placeholder="Current PIN" oninput="this.value=this.value.replace(/\D/g,'')" style="margin-top:8px">
+      <input class="auth-input team-pin" id="kpNew" aria-label="New PIN" type="password" inputmode="numeric" maxlength="4" placeholder="New PIN" oninput="this.value=this.value.replace(/\D/g,'')">
       <div style="display:flex;gap:8px"><button class="pt-btn" style="padding:8px 14px" onclick="saveKidPin()">SAVE</button><button class="pt-btn ghost" style="padding:8px 14px" onclick="paintKidPin(false)">CANCEL</button></div>
       <div class="auth-status" id="kpStatus"></div></div>`
     : `<button class="team-link" style="margin:0" onclick="paintKidPin(true)">🔐 Change my PIN</button>`;
@@ -2498,7 +2506,7 @@ function showOnboard(step) {
     body.innerHTML = `<div class="ob-card">
       <div style="font-size:15px;font-weight:800">Set up your family</div>
       <div class="field-lbl">YOUR NAME</div>
-      <input class="auth-input" id="obName" placeholder="First name" autocomplete="given-name">
+      <input class="auth-input" id="obName" aria-label="Name" placeholder="First name" autocomplete="given-name">
       <label class="ob-check"><input type="checkbox" id="obConsent">
         <span>I'm the parent or guardian. StreakFC stores my players' first names or nicknames, age groups, and training logs to track progress. It's never sold or shared, and I can delete it anytime.</span></label>
       <button class="auth-btn" onclick="obSaveFamily()">CONTINUE</button>
@@ -2527,8 +2535,8 @@ function showOnboard(step) {
     body.innerHTML = `<div class="ob-card">
       <div style="font-size:15px;font-weight:800">Set a 6-digit parent passcode</div>
       <div style="font-size:13px;color:var(--sub);line-height:1.5">Your kids will use this device. The passcode keeps them out of the parent dashboard. Don't use a kid's PIN.</div>
-      <input class="auth-input" id="obPc1" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" style="text-align:center;letter-spacing:8px;font-size:22px">
-      <input class="auth-input" id="obPc2" type="password" inputmode="numeric" maxlength="6" placeholder="Confirm" style="text-align:center;letter-spacing:8px;font-size:22px">
+      <input class="auth-input" id="obPc1" aria-label="Parent passcode, 6 digits" type="password" inputmode="numeric" maxlength="6" placeholder="6 digits" style="text-align:center;letter-spacing:8px;font-size:22px">
+      <input class="auth-input" id="obPc2" aria-label="Confirm parent passcode" type="password" inputmode="numeric" maxlength="6" placeholder="Confirm" style="text-align:center;letter-spacing:8px;font-size:22px">
       <button class="auth-btn" onclick="obSavePasscode()">SAVE PASSCODE</button>
       <div class="auth-status" id="obStatus"></div>
       <button class="opt-btn" style="width:100%;margin-top:10px" onclick="goKidMode()">Skip for now</button></div>`;
@@ -2540,7 +2548,7 @@ function showOnboard(step) {
       <div class="ob-card">
         <div style="font-size:15px;font-weight:800">Add a player</div>
         <div class="field-lbl">FIRST NAME OR NICKNAME</div>
-        <input class="auth-input" id="obNick" name="sfc-player-${Date.now()}" maxlength="20" placeholder="First name or nickname" autocomplete="off" autocorrect="off" data-lpignore="true" data-1p-ignore>
+        <input class="auth-input" id="obNick" aria-label="Player first name or nickname" name="sfc-player-${Date.now()}" maxlength="20" placeholder="First name or nickname" autocomplete="off" autocorrect="off" data-lpignore="true" data-1p-ignore>
         <div class="field-lbl">AGE GROUP (SCHOOL-YEAR, AUG 1 CUTOFF)</div>
         <select class="ob-select" id="obAge" onchange="document.getElementById('obJug').value=defaultJuggleMin(this.value)">
           ${AGE_GROUPS.map(g=>`<option ${g==='U10'?'selected':''}>${g}</option>`).join('')}</select>
@@ -2553,8 +2561,8 @@ function showOnboard(step) {
         <div class="field-lbl">COLOR</div>
         <div class="swatches" id="obSw">${KIT_COLORS.map(c=>`<div class="swatch ${c===obColor?'sel':''}" style="background:${c}" onclick="obColor='${c}';document.querySelectorAll('#obSw .swatch').forEach(x=>x.classList.toggle('sel',x.style.background===this.style.background))"></div>`).join('')}</div>
         <div class="ob-row">
-          <div><div class="field-lbl">4-DIGIT PIN</div><input class="auth-input" id="obPin1" type="password" inputmode="numeric" autocomplete="new-password" name="sfc-pin1-${Date.now()}" data-lpignore="true" data-1p-ignore maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:6px;margin-top:6px"></div>
-          <div><div class="field-lbl">CONFIRM PIN</div><input class="auth-input" id="obPin2" type="password" inputmode="numeric" autocomplete="new-password" name="sfc-pin2-${Date.now()}" data-lpignore="true" data-1p-ignore maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:6px;margin-top:6px"></div>
+          <div><div class="field-lbl">4-DIGIT PIN</div><input class="auth-input" id="obPin1" aria-label="4-digit PIN" type="password" inputmode="numeric" autocomplete="new-password" name="sfc-pin1-${Date.now()}" data-lpignore="true" data-1p-ignore maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:6px;margin-top:6px"></div>
+          <div><div class="field-lbl">CONFIRM PIN</div><input class="auth-input" id="obPin2" aria-label="Confirm PIN" type="password" inputmode="numeric" autocomplete="new-password" name="sfc-pin2-${Date.now()}" data-lpignore="true" data-1p-ignore maxlength="4" placeholder="••••" style="text-align:center;letter-spacing:6px;margin-top:6px"></div>
         </div>
         <div class="field-lbl">TEAM PRACTICE DAYS <span style="opacity:.6">(OPTIONAL)</span></div>
         <div class="day-chips" id="obPrac">${['Su','M','Tu','W','Th','F','Sa'].map((d,i)=>`<button type="button" data-d="${i}" onclick="this.classList.toggle('sel')">${d}</button>`).join('')}</div>
@@ -2562,7 +2570,7 @@ function showOnboard(step) {
         <div class="day-chips" id="obGame">${['Su','M','Tu','W','Th','F','Sa'].map((d,i)=>`<button type="button" data-d="${i}" onclick="this.classList.toggle('sel')">${d}</button>`).join('')}</div>
         <div style="font-size:11px;color:var(--sub);line-height:1.4;margin-top:-4px">StreakFC goes lighter on practice days and suggests recovery after games. Kids can tweak it in My Week.</div>
         <div class="field-lbl">DAILY JUGGLE MINIMUM (TOTAL)</div>
-        <input class="auth-input" id="obJug" type="text" inputmode="numeric" maxlength="3" value="${defaultJuggleMin('U10')}">
+        <input class="auth-input" id="obJug" aria-label="Daily juggle minimum" type="text" inputmode="numeric" maxlength="3" value="${defaultJuggleMin('U10')}">
         <button class="auth-btn" id="obAddBtn" onclick="obAddPlayer()">ADD PLAYER</button>
         <div class="auth-status" id="obStatus"></div>
       </div>
@@ -2712,7 +2720,7 @@ async function openAddParent() {
   let m = document.getElementById('parentModal');
   if (!m) { m = document.createElement('div'); m.className = 'modal-overlay'; m.id = 'parentModal'; m.onclick = e => { if (e.target === m) m.classList.remove('open'); }; document.body.appendChild(m); }
   const msg = `Join our StreakFC family: open streakfc.app, tap Parent / Coach, sign in with your email, then enter code ${code}`;
-  m.innerHTML = `<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">👥 Add a parent</div>
+  m.innerHTML = `<div class="modal-sheet"><button type="button" class="sheet-x" onclick="document.getElementById('parentModal').classList.remove('open')" aria-label="Close">✕</button><div class="modal-handle"></div><div class="modal-title">👥 Add a parent</div>
     <div class="modal-sub">They get their own login and see the same kids. Code works once, for 7 days.</div>
     <div style="font-size:30px;font-weight:900;letter-spacing:3px;text-align:center;margin:14px 0">${code}</div>
     <div class="sk-desc" style="font-size:13px">1. Open <b>streakfc.app</b> on their phone<br>2. Tap Parent / Coach, sign in with <b>their</b> email<br>3. Tap <b>"Joining a family? Enter code"</b></div>
@@ -3129,9 +3137,9 @@ function renderLogModal() {
   const wrap = document.getElementById('logForKidWrap');
   wrap.innerHTML = `
     <div class="log-modal-juggle"><div class="log-modal-juggle-label">⚽ Total touches</div>
-      <input class="log-modal-juggle-input" id="logModalTouches" type="number" inputmode="numeric" placeholder="0" value="${logModalState.touches||''}"></div>
+      <input class="log-modal-juggle-input" id="logModalTouches" aria-label="Touches" type="number" inputmode="numeric" placeholder="0" value="${logModalState.touches||''}"></div>
     <div class="log-modal-juggle"><div class="log-modal-juggle-label">🔥 Juggles: best in a row</div>
-      <input class="log-modal-juggle-input" id="logModalJuggle" type="number" inputmode="numeric" placeholder="0" value="${logModalState.juggle||''}"></div>`;
+      <input class="log-modal-juggle-input" id="logModalJuggle" aria-label="Juggle count" type="number" inputmode="numeric" placeholder="0" value="${logModalState.juggle||''}"></div>`;
   const diffRow = document.createElement('div');
   diffRow.className = 'diff-row';
   ['limited','consistent','hustle'].forEach(d => {
@@ -3708,7 +3716,7 @@ function renderChampBadge() {
 function chModal(html) {
   let m = document.getElementById('chModal');
   if (!m) { m = document.createElement('div'); m.id = 'chModal'; m.className = 'modal-overlay'; m.onclick = e => { if (e.target === m) closeChModal(); }; document.body.appendChild(m); }
-  m.style.zIndex = 400; m.innerHTML = `<div class="modal-sheet ch-sheet">${html}</div>`; m.classList.add('open');
+  m.style.zIndex = 400; m.innerHTML = `<div class="modal-sheet ch-sheet"><button type="button" class="sheet-x" onclick="closeChModal()" aria-label="Close">✕</button>${html}</div>`; m.classList.add('open');
 }
 function closeChModal() { const m = document.getElementById('chModal'); if (m) m.classList.remove('open'); }
 function chPopups() {
@@ -3762,8 +3770,8 @@ async function loadSquads(force) {
   if (crewScope === 'squads') renderCrew();
 }
 function sqForm() {
-  return SQ.form === 'new' ? `<div class="sq-form"><input class="auth-input" id="sqName" maxlength="24" placeholder="Squad name, e.g. Wall Ballers"><button class="pt-btn" onclick="squadCreate()">CREATE</button></div><div class="ch-meta">Your parent approves it. Then share the code with friends.</div>`
-    : SQ.form === 'join' ? `<div class="sq-form"><input class="auth-input" id="sqCode" maxlength="7" placeholder="SQ-XXXX" style="text-transform:uppercase"><button class="pt-btn" onclick="squadJoin()">JOIN</button></div><div class="ch-meta">Get the code from your friend. Your parent says yes on their dashboard.</div>`
+  return SQ.form === 'new' ? `<div class="sq-form"><input class="auth-input" id="sqName" aria-label="Squad name" maxlength="24" placeholder="Squad name, e.g. Wall Ballers"><button class="pt-btn" onclick="squadCreate()">CREATE</button></div><div class="ch-meta">Your parent approves it. Then share the code with friends.</div>`
+    : SQ.form === 'join' ? `<div class="sq-form"><input class="auth-input" id="sqCode" aria-label="Squad code" maxlength="7" placeholder="SQ-XXXX" style="text-transform:uppercase"><button class="pt-btn" onclick="squadJoin()">JOIN</button></div><div class="ch-meta">Get the code from your friend. Your parent says yes on their dashboard.</div>`
     : `<div class="sq-btns"><button class="pt-btn" onclick="SQ.form='new';renderCrew()">➕ START A SQUAD</button><button class="pt-btn ghost" onclick="SQ.form='join';renderCrew()">🔑 JOIN WITH A CODE</button></div>`;
 }
 function renderSquads(tabs) {
@@ -4056,7 +4064,7 @@ function renderRewardCard() {
     : `<div class="reward-top"><div class="reward-name">💡 WHAT WOULD MAKE YOU TRAIN MORE?</div>${cur ? `<div class="reward-count" style="cursor:pointer" onclick="wishEdit=0;renderRewardCard()">CANCEL</div>` : ''}</div>
     <div style="font-size:12px;color:var(--sub);margin-bottom:8px;line-height:1.4">Tap an idea. It goes to your parent, and they decide if it becomes a challenge.</div>
     <div class="wish-row">${REWARD_PRESETS.map(x => `<button class="wish-chip ${cur === x ? 'sel' : ''}" onclick="saveWish('${x}')">${x}</button>`).join('')}<button class="wish-chip ${wishOther || (cur && !REWARD_PRESETS.includes(cur)) ? 'sel' : ''}" onclick="wishOther=1;renderRewardCard()">✏️ Other</button></div>
-    ${wishOther || (cur && !REWARD_PRESETS.includes(cur)) ? `<div class="wish-other"><input class="auth-input" id="wishText" maxlength="40" placeholder="Type your idea" value="${cur && !REWARD_PRESETS.includes(cur) ? esc(cur) : ''}" onkeydown="if(event.key==='Enter')pickWish()"><button class="pt-btn" onclick="pickWish()">SEND</button></div>` : ''}`;
+    ${wishOther || (cur && !REWARD_PRESETS.includes(cur)) ? `<div class="wish-other"><input class="auth-input" id="wishText" aria-label="Your reward idea" maxlength="40" placeholder="Type your idea" value="${cur && !REWARD_PRESETS.includes(cur) ? esc(cur) : ''}" onkeydown="if(event.key==='Enter')pickWish()"><button class="pt-btn" onclick="pickWish()">SEND</button></div>` : ''}`;
 }
 let wishEdit = 0, wishOther = 0;
 function pickWish() { const el = document.getElementById('wishText'), w = (el ? el.value : '').trim(); if (!w) return showToast('Type your idea first', 'error'); saveWish(w); }
@@ -4148,6 +4156,14 @@ function clearReward() {
   closeModal('rewardModal'); renderParentPortal();
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const open = [...document.querySelectorAll('.modal-overlay.open')], m = open[open.length - 1]; if (!m) return;
+  e.preventDefault();
+  if (m.id === 'epaModal') return epaBackdrop();   // keeps unsaved answers, same as tapping outside
+  if (m.id === 'chModal') return closeChModal();
+  m.classList.remove('open');
+});
 
 // Avatar editor
 let avDraft = null;
@@ -4163,7 +4179,7 @@ function paintAvatarEditor() {
   document.getElementById('avPreview').style.background = '#0b1220';
   const custom = !KITS[avDraft.kit] && !/^kit_s\d+$/.test(avDraft.kit||''), icon = !!KITS[avDraft.kit];
   const kitU = UNLOCKS.filter(u => u.kind==='kit'), titles = earned(p,'title'), cellys = earned(p,'celly');
-  const numInput = `<div class="field-lbl">NUMBER</div><input class="auth-input" type="text" inputmode="numeric" maxlength="2" value="${avDraft.number||''}" style="margin:6px 0 4px;text-align:center;font-size:22px;font-weight:900" oninput="this.value=this.value.replace(/\\D/g,'');avDraft.number=this.value;document.getElementById('avPreview').innerHTML=jerseySVG(kitCfg(avDraft))">`;
+  const numInput = `<div class="field-lbl">NUMBER</div><input class="auth-input" aria-label="Jersey number" type="text" inputmode="numeric" maxlength="2" value="${avDraft.number||''}" style="margin:6px 0 4px;text-align:center;font-size:22px;font-weight:900" oninput="this.value=this.value.replace(/\\D/g,'');avDraft.number=this.value;document.getElementById('avPreview').innerHTML=jerseySVG(kitCfg(avDraft))">`;
   const curT = activeTitle({...p}) , curC = activeCelly(p);
   document.getElementById('avEditorBody').innerHTML = `
     <div class="field-lbl">KIT</div>
@@ -5104,7 +5120,7 @@ function planPlayerHTML() {
   return `<div class="field-lbl" style="margin-top:14px">PREFERRED POSITION</div>${pc('pos1')}
     <div class="field-lbl">SECONDARY POSITION</div>${pc('pos2')}
     <div class="field-lbl">SEASON GOALS (SET THEM TOGETHER)</div>
-    ${planDraft.goals.items.map((g,i) => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" ${g.done?'checked':''} onchange="planDraft.goals.items[${i}].done=this.checked"><input class="auth-input" style="margin:0;flex:1" maxlength="80" placeholder="${['e.g. Use my left foot in games','e.g. 30-day streak','e.g. Make the next team up'][i]}" value="${esc(g.t)}" oninput="planDraft.goals.items[${i}].t=this.value"></div>`).join('')}
+    ${planDraft.goals.items.map((g,i) => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" ${g.done?'checked':''} onchange="planDraft.goals.items[${i}].done=this.checked"><input class="auth-input" aria-label="Goal ${i + 1}" style="margin:0;flex:1" maxlength="80" placeholder="${['e.g. Use my left foot in games','e.g. 30-day streak','e.g. Make the next team up'][i]}" value="${esc(g.t)}" oninput="planDraft.goals.items[${i}].t=this.value"></div>`).join('')}
     ${planDraft.goals.coach ? `<div class="sk-desc" style="font-size:12px">💬 Coach: ${esc(planDraft.goals.coach)}</div>` : ''}`;
 }
 function programsOn() { return localStorage.getItem('sfc_beta') === '1' || !!(family && family.flags && family.flags.programs); }
@@ -5128,7 +5144,7 @@ function planEpaHTML() {
     <label class="ob-check"><input type="checkbox" ${e?'checked':''} onchange="togglePlanEpa(this.checked)"><span><b style="color:var(--text)">EPA</b> · Tue-Thu, ${PROGRAMS.epa.mins} min. EPA logs earn XP and keep the streak. Home sessions go light on EPA days, heavier on breaks.</span></label>
     ${e ? `<div class="field-lbl">GROUP</div><div class="opt-row">${['younger','older'].map(g => `<button class="opt-btn ${(e.group||'younger')===g?'sel':''}" onclick="planEpaSet('group','${g}')">${g.toUpperCase()}</button>`).join('')}</div>
     <div class="field-lbl">THIS WEEK'S FOCUS (FROM COACH)</div><div class="opt-row" style="flex-wrap:wrap"><button class="opt-btn ${!e.focus?'sel':''}" onclick="planEpaSet('focus','')">NOT SET</button>${Object.entries(FOCUS).map(([k,f]) => `<button class="opt-btn ${e.focus===k?'sel':''}" onclick="planEpaSet('focus','${k}')">${f.ico} ${f.name.toUpperCase()}</button>`).join('')}</div>
-    <div class="field-lbl">COACH NOTE (SHOWS ON KID HOME)</div><input class="auth-input" maxlength="100" value="${esc(e.note)}" placeholder="e.g. Week 6: first touch out of pressure" oninput="planDraft.programs.find(x=>x.id==='epa').note=this.value">` : ''}`;
+    <div class="field-lbl">COACH NOTE (SHOWS ON KID HOME)</div><input class="auth-input" aria-label="Coach note" maxlength="100" value="${esc(e.note)}" placeholder="e.g. Week 6: first touch out of pressure" oninput="planDraft.programs.find(x=>x.id==='epa').note=this.value">` : ''}`;
 }
 function togglePlanEpa(on) { planDraft.programs = planDraft.programs.filter(x => x.id !== 'epa'); if (on) planDraft.programs.push({id:'epa', group:'younger', focus:'', note:''}); paintPlan(); }
 function planEpaSet(k, v) { const e = planDraft.programs.find(x => x.id === 'epa'); if (e) { e[k] = v; paintPlan(); } }
@@ -5211,7 +5227,7 @@ function renderBonus(done) {
   let qn = 0; try { qn = todaysQuests(p).filter(x => x.done).length; } catch(e) {}
   let rw = ''; try { const r = getReward(p.id), T = r && rTarget(r); if (T) rw = ` · 🍕 ${esc(r.name)} ${Math.min(100, Math.round(rewardProgress(p.id, r) / T * 100))}%`; } catch(e) {}
   const open = done || BONUS_OPEN;
-  h.className = 'bonus-head' + (done ? ' on' : '');
+  h.className = 'bonus-head' + (done ? ' on' : ''); h.setAttribute('aria-expanded', open ? 'true' : 'false'); h.setAttribute('aria-label', `${open ? 'Hide' : 'Show'} bonus: quests ${qn} of 3 done, juggles${done ? ', bonus unlocked' : ''}`);
   h.innerHTML = `<div>${done ? '🎁 BONUS UNLOCKED · ' : ''}⚡ Quests ${qn}/3${rw} · 🎯 Juggles</div><span>${open ? '▾' : '›'}</span>`;
   b.style.display = open ? 'flex' : 'none';
 }
@@ -5467,7 +5483,7 @@ function paintEpa() {
       <div class="sk-desc">≈ ${FOCUS[d.focus].touches.toLocaleString()} touches credited</div>
       <div class="field-lbl">HOW HARD? 1 EASY · 10 MAX</div><div class="epa-nums">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="${d.effort===n?'sel':''}" onclick="epaDraft.effort=${n};paintEpa()">${n}</button>`).join('')}</div>
       <div class="field-lbl">HOW DID IT FEEL?</div><div class="epa-emo">${FEELS.map((e,i) => `<button class="${d.feel===i?'sel':''}" onclick="epaDraft.feel=${i};paintEpa()">${e}</button>`).join('')}</div>
-      <div class="field-lbl">ONE THING YOU WORKED ON (OPTIONAL)</div><input class="auth-input" maxlength="60" value="${esc(d.note)}" placeholder="e.g. first touch on the half turn" oninput="epaDraft.note=this.value">`;
+      <div class="field-lbl">ONE THING YOU WORKED ON (OPTIONAL)</div><input class="auth-input" aria-label="One thing you worked on" maxlength="60" value="${esc(d.note)}" placeholder="e.g. first touch on the half turn" oninput="epaDraft.note=this.value">`;
   } else if (d.kind === 'ready') {
     const needWhere = d.body === 'Sore' || d.body === 'Hurt';
     ok = d.energy > 0 && d.body && (!needWhere || d.hurt.length);
@@ -5476,7 +5492,7 @@ function paintEpa() {
       ${needWhere ? `<div class="field-lbl">WHERE?</div><div class="hurt-chips">${HURT.map(x => `<button class="${d.hurt.includes(x)?'sel':''}" onclick="toggleHurt('${x}')">${x.toUpperCase()}</button>`).join('')}</div>${hurtDetailHTML(d, 'readySet')}` : ''}`;
   } else {
     ok = (d.best + d.hard + d.goal).trim().length >= 3;
-    h = [['best','BEST PART OF THE WEEK'],['hard','HARDEST THING'],['goal','ONE GOAL FOR NEXT WEEK']].map(([k,l]) => `<div class="field-lbl">${l}</div><input class="auth-input" maxlength="80" value="${esc(d[k])}" oninput="epaDraft.${k}=this.value;document.getElementById('epaSave').disabled=(epaDraft.best+epaDraft.hard+epaDraft.goal).trim().length<3">`).join('')
+    h = [['best','BEST PART OF THE WEEK'],['hard','HARDEST THING'],['goal','ONE GOAL FOR NEXT WEEK']].map(([k,l]) => `<div class="field-lbl">${l}</div><input class="auth-input" aria-label="${l}" maxlength="80" value="${esc(d[k])}" oninput="epaDraft.${k}=this.value;document.getElementById('epaSave').disabled=(epaDraft.best+epaDraft.hard+epaDraft.goal).trim().length<3">`).join('')
       + `<div class="field-lbl">ANYTHING HURTING? (OPTIONAL)</div><div class="hurt-chips"><button class="none ${Array.isArray(d.hurt)&&!d.hurt.length?'sel':''}" onclick="epaDraft.hurt=[];paintEpa()">NOPE 👍</button>${HURT.map(x => `<button class="${(d.hurt||[]).includes(x)?'sel':''}" onclick="toggleHurt('${x}')">${x.toUpperCase()}</button>`).join('')}</div>`;
   }
   B.innerHTML = h;
@@ -5488,7 +5504,7 @@ const HURT = ['heel','toes','arch','top of foot','ankle','knee','shin','quad','h
 function hurtDetailHTML(o, setFn) {
   if (!(o.hurt || []).length) return '';
   return `<div class="field-lbl">WHICH SIDE?</div><div class="hurt-chips">${['Left','Right','Both'].map(x => `<button class="${o.side===x?'sel':''}" onclick="${setFn}('side','${x}')">${x.toUpperCase()}</button>`).join('')}</div>
-    <div class="field-lbl">WHERE EXACTLY? <span style="opacity:.6">(OPTIONAL)</span></div><input class="auth-input" maxlength="60" value="${esc(o.where||'')}" placeholder="e.g. middle toe, back of heel" oninput="${setFn}('where',this.value,1)">`;
+    <div class="field-lbl">WHERE EXACTLY? <span style="opacity:.6">(OPTIONAL)</span></div><input class="auth-input" aria-label="Where exactly" maxlength="60" value="${esc(o.where||'')}" placeholder="e.g. middle toe, back of heel" oninput="${setFn}('where',this.value,1)">`;
 }
 function hurtFold(o) {
   const h = (o.hurt || []).map(x => o.side && o.side !== 'Both' ? o.side.toLowerCase() + ' ' + x : o.side === 'Both' ? 'both ' + x : x);
@@ -5610,9 +5626,9 @@ function formField(f, v) {
     return `<button class="${on?'sel '+(f.k==='hurt'||(f.k==='mental'&&/Stressed|talk/.test(o))?'':'good'):''}" onclick="formPick('${f.k}',${JSON.stringify(o).replace(/"/g,'&quot;')},${f.multi?1:0})">${esc(o.toUpperCase())}</button>`; }).join('')}</div>`;
   if (f.t === 'day') { const opts = [0,1,2,3,4,5,6].map(n => { const d = new Date(); d.setDate(d.getDate()-n); return [localDate(d), n === 0 ? 'Today' : n === 1 ? 'Yesterday' : d.toLocaleDateString('en-US',{weekday:'short'}) + ' ' + (d.getMonth()+1) + '/' + d.getDate()]; });
     return lbl + `<div class="hurt-chips">${opts.map(([v2,l]) => `<button class="${val===v2?'sel good':''}" onclick="formSet('${f.k}','${v2}')">${esc(l.toUpperCase())}</button>`).join('')}</div>`; }
-  if (f.t === 'date') return lbl + `<input class="auth-input" type="date" value="${esc(val||'')}" oninput="formSet('${f.k}',this.value,1)">`;
-  if (f.t === 'num') return lbl + `<input class="auth-input" type="number" inputmode="numeric" min="0" max="120" value="${esc(val ?? '')}" oninput="formSet('${f.k}',this.value===''?'':+this.value,1)">`;
-  return lbl + `<input class="auth-input" maxlength="${f.k==='link'?300:160}" ${f.ph?`placeholder="${f.ph}"`:''} value="${esc(val||'')}" oninput="formSet('${f.k}',this.value,1)">`;
+  if (f.t === 'date') return lbl + `<input class="auth-input" aria-label="${esc(f.l)}" type="date" value="${esc(val||'')}" oninput="formSet('${f.k}',this.value,1)">`;
+  if (f.t === 'num') return lbl + `<input class="auth-input" aria-label="${esc(f.l)}" type="number" inputmode="numeric" min="0" max="120" value="${esc(val ?? '')}" oninput="formSet('${f.k}',this.value===''?'':+this.value,1)">`;
+  return lbl + `<input class="auth-input" aria-label="${esc(f.l)}" maxlength="${f.k==='link'?300:160}" ${f.ph?`placeholder="${f.ph}"`:''} value="${esc(val||'')}" oninput="formSet('${f.k}',this.value,1)">`;
 }
 function formHurtSet(k, v, quiet) { epaDraft.v[k] = v; saveFormDraft(); if (!quiet) paintEpa(); }
 function formSet(k, v, quiet) { epaDraft.v[k] = v; saveFormDraft(); if (quiet) { const s = document.getElementById('epaSave'); s.disabled = !formStepOk(); } else paintEpa(); }
@@ -5974,7 +5990,7 @@ function openParentSpeed(id) {
   let m = document.getElementById('spdModal');
   if (!m) { m = document.createElement('div'); m.className = 'modal-overlay'; m.id = 'spdModal'; m.onclick = e => { if (e.target === m) m.classList.remove('open'); }; document.body.appendChild(m); }
   const rows = speedRowsHTML(p.id);
-  m.innerHTML = `<div class="modal-sheet" style="max-height:88vh;overflow-y:auto"><div class="modal-handle"></div><div class="modal-title">⚡ ${esc(p.name)}'s speed + skills</div>
+  m.innerHTML = `<div class="modal-sheet" style="max-height:88vh;overflow-y:auto"><button type="button" class="sheet-x" onclick="document.getElementById('spdModal').classList.remove('open')" aria-label="Close">✕</button><div class="modal-handle"></div><div class="modal-title">⚡ ${esc(p.name)}'s speed + skills</div>
     <div class="modal-sub">Best result per test and how much it's improved since the first one. Includes tests their coach entered.</div>
     ${rows || '<div class="sk-desc">No tests yet. Time a 10m sprint or 5-10-5 shuttle and log it here or from their app.</div>'}
     <button class="modal-save-btn" onclick="document.getElementById('spdModal').classList.remove('open');openSpeed(null,'${p.id}')">⏱ LOG A TEST YOU TIMED</button></div>`;
@@ -5993,7 +6009,7 @@ function paintSpeed() {
   const d = epaDraft, t = SPEED_TESTS.find(x => x.id === d.test), sp = speedPlayer(), pb = speedPB(sp.id, d.test);
   document.getElementById('epaBody').innerHTML = `${[['⚡ SPEED + AGILITY', SPEED_TESTS.filter(x => !x.cat)], ['⭐ SKILLS', SPEED_TESTS.filter(x => x.cat === 'skill')]].map(([lbl, A]) => `<div class="field-lbl">${lbl}</div><div class="hurt-chips">${A.map(x => `<button class="${d.test===x.id?'sel good':''}" onclick="epaDraft.test='${x.id}';paintEpa()">${x.name.toUpperCase()}</button>`).join('')}</div>`).join('')}
     <div class="sk-desc" style="font-size:12px;margin-bottom:8px">${t.hint}${pb ? ` · <b style="color:var(--green)">Your best: ${pb.val}${spU(t)}</b>` : ''}</div>
-    <div class="field-lbl">${t.unit === 's' ? 'TIME (SECONDS, E.G. 2.14)' : t.unit === 'lvl' ? 'LEVEL REACHED' : t.unit === '/10' ? 'HOW MANY OUT OF 10' : 'HOW MANY'}</div><input class="auth-input" type="number" inputmode="${t.unit === 's' || t.unit === 'lvl' ? 'decimal' : 'numeric'}" step="${t.unit === 's' || t.unit === 'lvl' ? '0.01' : '1'}" min="0" max="${t.unit === '/10' ? 10 : 999}" value="${esc(d.val)}" style="font-size:24px;font-weight:900;text-align:center" oninput="epaDraft.val=this.value;document.getElementById('epaSave').disabled=!(parseFloat(this.value)>0)">
+    <div class="field-lbl">${t.unit === 's' ? 'TIME (SECONDS, E.G. 2.14)' : t.unit === 'lvl' ? 'LEVEL REACHED' : t.unit === '/10' ? 'HOW MANY OUT OF 10' : 'HOW MANY'}</div><input class="auth-input" aria-label="Result" type="number" inputmode="${t.unit === 's' || t.unit === 'lvl' ? 'decimal' : 'numeric'}" step="${t.unit === 's' || t.unit === 'lvl' ? '0.01' : '1'}" min="0" max="${t.unit === '/10' ? 10 : 999}" value="${esc(d.val)}" style="font-size:24px;font-weight:900;text-align:center" oninput="epaDraft.val=this.value;document.getElementById('epaSave').disabled=!(parseFloat(this.value)>0)">
     <div class="field-lbl">${t.unit === 's' ? 'WHO TIMED IT?' : 'WHO COUNTED?'}</div><div class="hurt-chips">${['Parent','Coach','Me'].map(x => `<button class="${d.by===x?'sel good':''}" onclick="epaDraft.by='${x}';paintEpa()">${x.toUpperCase()}</button>`).join('')}</div>`;
   const s = document.getElementById('epaSave'); s.disabled = !(parseFloat(d.val) > 0); s.textContent = `SAVE +${SPEED_XP} XP`;
 }
@@ -6081,7 +6097,7 @@ const SEASON_NAMES = ['Preseason','Kickoff','Winter Cup','Spring Ball','Summer H
 const SEASON_KITS = [
   {primary:'#334155', trim:'#f97316', pattern:'stripes'},  // Preseason
 ];
-const MAIN_RANKS = [['GRASSROOTS','#6b7fa0'],['REC','#22c55e'],['SELECT','#4fc3f7'],['ACADEMY','#a78bfa'],['ECNL','#f59e0b'],['MLS NEXT','#f97316'],['PRO','#ef4444']];
+const MAIN_RANKS = [['GRASSROOTS','#8a9bbb'],['REC','#22c55e'],['SELECT','#4fc3f7'],['ACADEMY','#a78bfa'],['ECNL','#f59e0b'],['MLS NEXT','#f97316'],['PRO','#ef4444']];
 const TEAMS = ['3RD TEAM','2ND TEAM','1ST TEAM'];
 // 21 steps; a daily trainer reaches PRO 1st Team around day 48 of 56
 const LADDER = (() => { const L = []; let t = 0, s = 300;
