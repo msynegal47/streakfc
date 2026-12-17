@@ -1319,6 +1319,16 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     <button class="modal-save-btn" onclick="closeModal('roadModal')">LET'S GO</button>
   </div>
 </div>
+<div class="modal-overlay" id="demoEndModal" role="dialog" aria-modal="true" aria-labelledby="demoEndT">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="demoEndT">Like it? 🔥</div>
+    <div class="modal-sub">Make it real. A free family account takes about a minute: add your player, set a PIN, and their streak starts today.</div>
+    <button class="modal-save-btn" onclick="exitDemoNow(true)">CREATE FREE ACCOUNT</button>
+    <button onclick="exitDemoNow(false)" style="width:100%;background:none;border:none;color:var(--sub);font-size:13px;padding:10px;cursor:pointer">Not now</button>
+    <button onclick="closeModal('demoEndModal')" style="width:100%;background:none;border:none;color:var(--sub);font-size:13px;padding:4px 10px 10px;cursor:pointer">Keep exploring</button>
+  </div>
+</div>
 <div class="modal-overlay" id="rewardModal">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -1340,7 +1350,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 <div class="screen active" id="landing">
   <img class="landing-mark" src="/logo.png" alt="StreakFC">
   <h1 class="landing-logo">STREAKFC</h1>
-  <div class="landing-tagline">Train. Track. Dominate.</div>
+  <div class="landing-tagline">Get kids outside for touches</div>
 
   <section class="lp-new" aria-labelledby="lpNewH">
     <h2 class="lp-h" id="lpNewH">NEW HERE?</h2>
@@ -1858,6 +1868,13 @@ function startDemo(orgKey) {
   setTimeout(() => startTour('demo', 1), 900);
 }
 function exitDemo() {
+  let had = false; try { had = !!JSON.parse(sessionStorage.getItem('sfc_demo_back') || '{}').player; } catch(e) {}
+  const m = document.getElementById('demoEndModal');
+  if (!had && m && !m.classList.contains('open')) { m.classList.add('open'); return; }
+  exitDemoNow(false);
+}
+function exitDemoNow(signup) {
+  if (signup) { try { sessionStorage.setItem('sfc_after_demo', '1'); } catch(e) {} }
   DEMO = false; document.body.classList.remove('demo-on');
   let back = {}; try { back = JSON.parse(sessionStorage.getItem('sfc_demo_back') || '{}'); sessionStorage.removeItem('sfc_demo'); sessionStorage.removeItem('sfc_demo_back'); } catch(e) {}
   if (back.player) localStorage.setItem('sfc_player', back.player); else localStorage.removeItem('sfc_player');
@@ -2370,6 +2387,7 @@ async function init() {
     if (k) return openKidLink(k[1].toUpperCase());
     if (j) { localStorage.setItem('sfc_join', j[1].toUpperCase()); if (!localStorage.getItem('sfc_session')) return openJoin(j[1].toUpperCase()); } }
   { const dm = /^#demo(?:=([a-z]+))?$/i.exec(hash); if (dm) { window.history.replaceState({}, '', window.location.pathname); return startDemo(dm[1]); } }
+  { let ad = null; try { ad = sessionStorage.getItem('sfc_after_demo'); sessionStorage.removeItem('sfc_after_demo'); } catch(e) {} if (ad && !localStorage.getItem('sfc_session')) return showParentAuth(); }
   if (hash.includes('access_token')) {
     const params = new URLSearchParams(hash.slice(1));
     saveSession({access_token: params.get('access_token'), refresh_token: params.get('refresh_token'), expires_in: params.get('expires_in')});
