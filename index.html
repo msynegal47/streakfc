@@ -426,6 +426,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .top-clock{font-size:11px;color:var(--sub)}
 .top-player{font-size:16px;font-weight:900;letter-spacing:.5px}
 .top-streak{font-size:12px;font-weight:700;color:var(--accent)}
+.home-prof{background:none;border:0;padding:2px 0 0;color:var(--sub);font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+.hw-bell{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:10px;font-size:17px;line-height:1;padding:7px 10px;cursor:pointer;color:var(--text)}
+.hw-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center;box-sizing:border-box}
+.top-player{cursor:pointer}
 .play-btn{background:linear-gradient(135deg,#f97316,#fb923c);border:0;border-radius:10px;color:#fff;font-weight:900;font-size:13px;letter-spacing:1px;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(249,115,22,.35)}
 .epa-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--sub);font-size:15px;cursor:pointer;z-index:2}
 .logout-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--sub);font-size:10px;padding:6px 10px;cursor:pointer;letter-spacing:1px}
@@ -1535,10 +1539,10 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="top-bar">
     <div class="top-bar-left">
       <div class="top-clock" id="clockHome"></div>
-      <h1 class="top-player" id="appPlayerName"></h1>
+      <h1 class="top-player" id="appPlayerName" onclick="switchTab('profile')" title="Your profile"></h1>
       <div class="top-streak" id="appPlayerStreak"></div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center"><button class="play-btn" onclick="playToday()">▶ PLAY</button><button class="logout-btn" onclick="exitToPlayerSelect()" title="Switch player or go to the parent dashboard">↩ EXIT</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="hw-bell" id="hwBell" onclick="switchTab('teams')" aria-label="Homework" style="display:none">📋<span class="hw-badge" id="hwBadge"></span></button><button class="play-btn" onclick="playToday()">▶ PLAY</button><button class="logout-btn" onclick="exitToPlayerSelect()" title="Switch player or go to the parent dashboard">↩ EXIT</button></div>
   </div>
 
   <!-- App screens container -->
@@ -1552,6 +1556,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           <div class="home-hero-info">
             <div class="home-date" id="homeSubLabel"></div>
             <div class="home-name" id="homePlayerName"></div>
+            <button type="button" class="home-prof" onclick="switchTab('profile')">My profile ›</button>
             <div class="home-title" id="homeTitle" style="display:none"></div>
             <div class="home-tease" id="homeTease" style="display:none"></div>
           </div>
@@ -1690,7 +1695,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
         </svg>
         <span>TEAMS</span>
       </button>
-      <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+      <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')" style="display:none">
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
           <circle cx="11" cy="8" r="4" stroke="#4a6080" stroke-width="1.5"/>
           <path d="M3 19c0-4 3.6-7 8-7s8 3 8 7" stroke="#4a6080" stroke-width="1.5" stroke-linecap="round"/>
@@ -2974,7 +2979,7 @@ function renderHome() {
   renderSeasonCard();
 }
 // Hero avatar: real kit once unlocked, locked kit teaser before that
-function paintHomeAvatar(p, color) { paintHeroAvatar(document.getElementById('homeAvatar'), document.getElementById('homeTease'), p, color); }
+function paintHomeAvatar(p, color) { const el = document.getElementById('homeAvatar'); paintHeroAvatar(el, document.getElementById('homeTease'), p, color); if (el) { el.onclick = () => switchTab('profile'); el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Open your profile'); el.tabIndex = 0; } }
 function paintHeroAvatar(el, t, p, color) {
   const u = UNLOCKS.find(x => x.id === 'avatar'); if (!el || !t) return;
   if (hasUnlock(p.id, 'avatar') || !u) { el.classList.remove('av-locked'); paintAvatar(el, p, color); el.onclick = () => openAvatarEditor(); t.style.display = 'none'; return; }
@@ -3059,20 +3064,21 @@ function planAnnounce(p) {
   openEpaModal(pl.focus, 'New from your coach. Find it any time in Teams.');
   document.getElementById('epaSave').style.display = 'none';
 }
-// Home shows one "next up" item: homework, then the academy challenge, then the program card, then game logging
-const NEXT_UP = ['hwRow', 'chHome', 'progToday', 'gameRow'];
+// Home shows one "next up" item (homework lives behind the header icon): the academy challenge, then the program card, then game logging
+const NEXT_UP = ['chHome', 'progToday', 'gameRow'];
 function nextUp() { let shown = false; for (const id of NEXT_UP) { const el = document.getElementById(id); if (!el) continue; const has = el.innerHTML.trim() !== ''; el.style.display = has && !shown ? '' : 'none'; if (has) shown = true; } }
 let nextUpObs = null;
 function watchNextUp() { if (nextUpObs) return; nextUpObs = new MutationObserver(() => nextUp()); NEXT_UP.forEach(id => { const el = document.getElementById(id); if (el) nextUpObs.observe(el, {childList:true, subtree:true}); }); }
 function renderProgToday() {
   const p = currentPlayer, el = document.getElementById('progToday'); if (!p || !el) return;
-  document.getElementById('screen-home')?.classList.toggle('newbie', (p.sessions || 0) < 3); { const pb = document.querySelector('.play-btn'); if (pb && document.getElementById('screen-home')?.classList.contains('active')) pb.style.visibility = 'hidden'; } watchNextUp(); setTimeout(nextUp, 0);
+  document.getElementById('screen-home')?.classList.toggle('newbie', (p.sessions || 0) < 3); { const pb = document.querySelector('.play-btn'); if (pb && document.getElementById('screen-home')?.classList.contains('active')) pb.style.display = 'none'; } watchNextUp(); setTimeout(nextUp, 0);
   renderChHome();
   const today = localDate(), pr = progDaysOn(p, today), es = epaState(p), L = epaLog(p.id), T = L[today] || {}, miss = es && es.kind !== 'offseason' ? missedEpa(p)[0] : null;
   const wkKey = 'wk_' + weekDates(0)[0], dow = new Date().getDay(), due = es && es.kind !== 'offseason' && (dow >= 4 || dow === 0) && !((L[wkKey] || {}).weekly);
   const dueBtn = due ? `<button class="pt-btn due" style="width:100%;margin-top:8px" onclick="openForm('journal')">📝 EPA WEEKLY JOURNAL · ${dow === 0 ? 'DUE TODAY' : 'DUE SUNDAY'} +${JOURNAL_XP}</button>` : '';
   const hwOpen = openHomework(p), hwBtn = '', hwEl = document.getElementById('hwRow');
-  if (hwEl) hwEl.innerHTML = hwOpen.map(h => `<button class="hw-btn" style="--c:${(h.brand||{}).accent || '#a78bfa'}" onclick="switchTab('teams')"><b>📋 ${esc((h.short || h.org_name || '').toUpperCase())} HOMEWORK</b><span>${esc(h.hw)}</span></button>`).join('');
+  { const bell = document.getElementById('hwBell'), bd = document.getElementById('hwBadge'); if (bell) { bell.style.display = hwOpen.length ? '' : 'none'; bell.setAttribute('aria-label', hwOpen.length ? `Homework: ${hwOpen.length} to do` : 'Homework'); } if (bd) bd.textContent = hwOpen.length || ''; }
+  if (hwEl && false) hwEl.innerHTML = hwOpen.map(h => `<button class="hw-btn" style="--c:${(h.brand||{}).accent || '#a78bfa'}" onclick="switchTab('teams')"><b>📋 ${esc((h.short || h.org_name || '').toUpperCase())} HOMEWORK</b><span>${esc(h.hw)}</span></button>`).join('');
   const chal = planCallout(p, today);
   if (!pr.length && !miss && !due) { el.innerHTML = chal ? `<div class="prog-today" style="border-color:#2de0ea88">${chal}</div>` : hwBtn ? `<div class="prog-today">${hwBtn}</div>` : ''; return; }
   const epa = pr.find(x => x.id === 'epa'), c = (pr[0] || {color:'#2dd4bf'}).color;
@@ -3878,7 +3884,7 @@ async function saveParentChallenge(id, btn) {
 
 // ─── NAV ──────────────────────────────────────────────
 function switchTab(tab) {
-  { const pb = document.querySelector('.play-btn'); if (pb) pb.style.visibility = tab === 'home' ? 'hidden' : ''; }
+  { const pb = document.querySelector('.play-btn'); if (pb) pb.style.display = tab === 'home' ? 'none' : ''; }
   ['home','teams','profile','skills','crew'].forEach(t => {
     document.getElementById(`screen-${t}`).classList.toggle('active', t===tab);
     document.getElementById(`nav-${t}`).classList.toggle('active', t===tab);
