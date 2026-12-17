@@ -1,3 +1,32 @@
 {
-  "rewrites": [{ "source": "/console", "destination": "/console.html" }]
+  "rewrites": [
+    {
+      "source": "/console",
+      "destination": "/console.html"
+    },
+    {
+      "source": "/player",
+      "destination": "/player.html"
+    },
+    {
+      "source": "/players",
+      "destination": "/player.html"
+    },
+    {
+      "source": "/parent",
+      "destination": "/parent.html"
+    },
+    {
+      "source": "/parents",
+      "destination": "/parent.html"
+    },
+    {
+      "source": "/coach",
+      "destination": "/coach.html"
+    },
+    {
+      "source": "/coachs",
+      "destination": "/coach.html"
+    }
+  ]
 }

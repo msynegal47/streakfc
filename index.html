@@ -837,6 +837,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .lp-try small{display:block;font-size:12px;font-weight:700;letter-spacing:0;margin-top:5px;opacity:.75}
 .lp-try:active,.lp-login:active{transform:scale(.98)}
 .lp-make{display:block;width:100%;margin-top:10px;background:none;border:0;color:var(--accent);font-family:inherit;font-weight:800;font-size:14px;padding:10px;cursor:pointer}
+.lp-for{text-align:center;font-size:12px;color:var(--sub);margin-top:2px}.lp-for a{color:var(--sub);font-weight:700}
 .lp-logins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lp-login{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 12px;color:var(--text);font-family:inherit;font-weight:900;font-size:14px;line-height:1.2;letter-spacing:.5px;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .lp-login span{display:block;font-size:22px;margin-bottom:6px}
@@ -1361,6 +1362,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     </ul>
     <button type="button" class="lp-try" onclick="startDemo()">▶ TRY IT NOW<small>No sign-up. Tap around a demo player.</small></button>
     <button type="button" class="lp-make" onclick="showParentAuth()">Ready? Create a free family account ›</button>
+    <div class="lp-for">More for <a href="/player">players</a> · <a href="/parent">parents</a> · <a href="/coach">coaches</a></div>
   </section>
 
   <section class="lp-have" aria-labelledby="lpHaveH">
@@ -2387,6 +2389,7 @@ async function init() {
     if (k) return openKidLink(k[1].toUpperCase());
     if (j) { localStorage.setItem('sfc_join', j[1].toUpperCase()); if (!localStorage.getItem('sfc_session')) return openJoin(j[1].toUpperCase()); } }
   { const dm = /^#demo(?:=([a-z]+))?$/i.exec(hash); if (dm) { window.history.replaceState({}, '', window.location.pathname); return startDemo(dm[1]); } }
+  if (/^#(signup|login)$/i.test(hash)) { window.history.replaceState({}, '', window.location.pathname); if (/signup/i.test(hash)) { if (!localStorage.getItem('sfc_session')) return showParentAuth(); } else if (!localStorage.getItem('sfc_player')) return showPlayerPinEntry(); }
   { let ad = null; try { ad = sessionStorage.getItem('sfc_after_demo'); sessionStorage.removeItem('sfc_after_demo'); } catch(e) {} if (ad && !localStorage.getItem('sfc_session')) return showParentAuth(); }
   if (hash.includes('access_token')) {
     const params = new URLSearchParams(hash.slice(1));
