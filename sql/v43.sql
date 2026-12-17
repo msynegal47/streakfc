@@ -1,0 +1,2 @@
+-- v43: challenge can be scoped to one program (program column). msa-winter-26 now EPA only.
+-- Applied via migration v43_challenge_program_scope on 2026-12-16 (sfc_in_org matches org or program id; challenge functions use coalesce(c.program, c.org)).
