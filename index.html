@@ -1176,6 +1176,11 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 .hero-season .ss-foot{display:none}.hero-season .rk-mult{font-size:10px;margin-top:4px}
 .profile-avatar.home-avatar{width:84px;height:84px;margin:0 auto}
 .profile-avatar.home-avatar svg{width:72px;height:72px}
+.hero-season .ss-top,.hero-season .ss-track,.hero-season .rk-mult{display:none}
+#screen-home #snapRow,#screen-home #streakLine{display:none!important}
+.opt-more{margin-top:10px}.opt-more summary{list-style:none;cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:8px}.opt-more summary::-webkit-details-marker{display:none}
+.opt-more[open] summary{color:var(--text)}
+#screen-home.newbie #seasonCard,#screen-home.newbie #bonusHead,#screen-home.newbie #bonusBody{display:none!important}
 .streak-line{font-size:11px;color:var(--sub);line-height:1.4;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg3);border:1px dashed #f9731655}
 .streak-line b{color:var(--accent)}
 .streak-line.safe{border:1px solid #22c55e55}.streak-line.safe b{color:var(--green)}
@@ -1563,13 +1568,10 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           <div class="touch-prog-row"><div class="touch-count" id="touchCount">0</div><div class="touch-label" id="touchLabel">TOUCHES TODAY</div></div>
           <div class="ms-bar" id="msBar"></div>
           <div class="today-hint" id="todayHint"></div>
-          <div class="streak-line" id="streakLine"></div>
-          <div id="hwRow"></div>
-          <div id="resumeRow"></div>
-          <div id="gameRow"></div>
-          <div id="miniRow"></div>
-          <div id="todayDone" style="display:none"></div>
           <div id="todayPre">
+          <button class="start-btn" id="startBtn" onclick="todayMain()"><b id="startLbl">▶ START</b><span id="startSub"></span></button>
+          <button class="rec-link rec-soft" id="recLink" onclick="todayAlt()" aria-label="Recovery day: start an easy session that keeps your streak"></button>
+          <details class="opt-more"><summary>⚙ Intensity · warm-up · cool-down</summary>
           <div class="diff-label" style="margin-top:14px">CHOOSE INTENSITY</div>
           <div class="diff-btns">
             <button id="diff-limited" class="diff-btn" onclick="setDifficulty('limited')">🌙 LIGHT</button>
@@ -1577,9 +1579,14 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
             <button id="diff-hustle" class="diff-btn" onclick="setDifficulty('hustle')">💪 HUSTLE</button>
           </div>
           <div class="rt-row" style="margin-top:12px"><button onclick="openRoutine('warm')">🔥 WARM-UP <span>+10 XP · ~4 min</span></button><button onclick="openRoutine('cool')">🧊 COOL-DOWN <span>+10 XP · ~4 min</span></button></div>
-          <button class="start-btn" id="startBtn" onclick="todayMain()"><b id="startLbl">▶ START</b><span id="startSub"></span></button>
-          <button class="rec-link rec-soft" id="recLink" onclick="todayAlt()" aria-label="Recovery day: start an easy session that keeps your streak"></button>
+          </details>
           </div>
+          <div class="streak-line" id="streakLine"></div>
+          <div id="hwRow"></div>
+          <div id="resumeRow"></div>
+          <div id="gameRow"></div>
+          <div id="miniRow"></div>
+          <div id="todayDone" style="display:none"></div>
         </div>
         <button class="bonus-head" id="bonusHead" onclick="toggleBonus()" aria-controls="bonusBody" aria-expanded="false"></button>
         <div id="bonusBody" style="display:none;flex-direction:column;gap:12px">
@@ -1598,8 +1605,6 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           <button class="jg-save" onclick="saveJuggles()">✓ SAVE JUGGLES <span id="jgDay"></span></button>
         </div>
         </div>
-        <!-- My Week: tap a day for team practice / game -->
-        <div class="myweek-card" id="myWeek"></div>
       </div>
     </div>
 
@@ -1635,6 +1640,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
         <div class="week-chart" id="weekBars"></div>
         <div class="week-labels" id="weekLabels" style="display:flex;margin-top:6px"></div>
       </div>
+      <div class="myweek-card" id="myWeek" style="margin:0 16px 12px"></div>
       <div class="reward-card" id="rewardPick" style="display:none"></div>
       <div class="badges-card" id="goalsCard" style="display:none"></div>
       <div class="unlock-card" id="unlockCard" style="margin:0 16px 12px"></div>
@@ -3053,8 +3059,14 @@ function planAnnounce(p) {
   openEpaModal(pl.focus, 'New from your coach. Find it any time in Teams.');
   document.getElementById('epaSave').style.display = 'none';
 }
+// Home shows one "next up" item: homework, then the academy challenge, then the program card, then game logging
+const NEXT_UP = ['hwRow', 'chHome', 'progToday', 'gameRow'];
+function nextUp() { let shown = false; for (const id of NEXT_UP) { const el = document.getElementById(id); if (!el) continue; const has = el.innerHTML.trim() !== ''; el.style.display = has && !shown ? '' : 'none'; if (has) shown = true; } }
+let nextUpObs = null;
+function watchNextUp() { if (nextUpObs) return; nextUpObs = new MutationObserver(() => nextUp()); NEXT_UP.forEach(id => { const el = document.getElementById(id); if (el) nextUpObs.observe(el, {childList:true, subtree:true}); }); }
 function renderProgToday() {
   const p = currentPlayer, el = document.getElementById('progToday'); if (!p || !el) return;
+  document.getElementById('screen-home')?.classList.toggle('newbie', (p.sessions || 0) < 3); { const pb = document.querySelector('.play-btn'); if (pb && document.getElementById('screen-home')?.classList.contains('active')) pb.style.visibility = 'hidden'; } watchNextUp(); setTimeout(nextUp, 0);
   renderChHome();
   const today = localDate(), pr = progDaysOn(p, today), es = epaState(p), L = epaLog(p.id), T = L[today] || {}, miss = es && es.kind !== 'offseason' ? missedEpa(p)[0] : null;
   const wkKey = 'wk_' + weekDates(0)[0], dow = new Date().getDay(), due = es && es.kind !== 'offseason' && (dow >= 4 || dow === 0) && !((L[wkKey] || {}).weekly);
@@ -3866,6 +3878,7 @@ async function saveParentChallenge(id, btn) {
 
 // ─── NAV ──────────────────────────────────────────────
 function switchTab(tab) {
+  { const pb = document.querySelector('.play-btn'); if (pb) pb.style.visibility = tab === 'home' ? 'hidden' : ''; }
   ['home','teams','profile','skills','crew'].forEach(t => {
     document.getElementById(`screen-${t}`).classList.toggle('active', t===tab);
     document.getElementById(`nav-${t}`).classList.toggle('active', t===tab);
