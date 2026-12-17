@@ -827,6 +827,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .lesson-kid{margin-top:8px;border:1px solid;border-radius:12px;padding:10px 12px;color:var(--text)}.lk-h{font-size:10px;letter-spacing:1.5px;color:var(--sub);font-weight:800}.lk-row{display:flex;gap:10px;align-items:baseline;margin-top:4px;font-size:14px}.lk-row span{font-weight:700}
 .lk-t{font-size:13px;margin-top:4px;line-height:1.4}.lk-hw{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;font-size:13px;line-height:1.4}.lk-hw .pt-btn{white-space:nowrap}
 .lv-bars{display:flex;gap:4px;align-items:flex-end;height:28px;margin-top:8px}.lv-bars i{width:12px;background:#a78bfa;border-radius:3px 3px 1px 1px}
+.lp-new,.lp-have{width:100%;max-width:360px;text-align:left}
+.lp-new{background:var(--bg2);border:1px solid #39ff1433;border-radius:18px;padding:18px}
+.lp-have{margin-top:22px}
+.lp-h{font-size:11px;font-weight:900;letter-spacing:2px;color:var(--sub);margin:0 0 10px}
+.lp-why{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;font-size:14px;line-height:1.35}
+.lp-why li{display:flex;gap:10px}
+.lp-try{display:block;width:100%;border:0;border-radius:14px;padding:16px;background:#39ff14;color:#04140a;font-family:inherit;font-weight:900;font-size:20px;line-height:1.1;letter-spacing:.5px;cursor:pointer;text-align:center}
+.lp-try small{display:block;font-size:12px;font-weight:700;letter-spacing:0;margin-top:5px;opacity:.75}
+.lp-try:active,.lp-login:active{transform:scale(.98)}
+.lp-make{display:block;width:100%;margin-top:10px;background:none;border:0;color:var(--accent);font-family:inherit;font-weight:800;font-size:14px;padding:10px;cursor:pointer}
+.lp-logins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lp-login{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 12px;color:var(--text);font-family:inherit;font-weight:900;font-size:14px;line-height:1.2;letter-spacing:.5px;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.lp-login span{display:block;font-size:22px;margin-bottom:6px}
+.lp-login small{display:block;font-size:11px;font-weight:600;color:var(--sub);letter-spacing:0;margin-top:4px}
+.lp-login.player{color:var(--blue)}.lp-login.parent{color:var(--accent)}
+.lp-try:focus-visible,.lp-make:focus-visible,.lp-login:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-height:720px){.lp-why{gap:5px;margin-bottom:12px;font-size:13px}.lp-try{padding:13px}.lp-have{margin-top:16px}}
 .demo-link{margin-top:18px;background:none;border:1px dashed #ffffff33;color:var(--sub);font:800 13px/1 inherit;padding:12px 16px;border-radius:12px;cursor:pointer;width:100%;max-width:420px}
 body.demo-on .top-bar::before{content:"👀 DEMO PLAYER · NOTHING SAVES · TAP EXIT TO LEAVE";position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;background:#f97316;color:#1a0b00;font:900 10px/1 sans-serif;letter-spacing:1.5px;text-align:center;padding:5px 0}
 body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top,20px) + 30px)}
@@ -1302,6 +1319,16 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     <button class="modal-save-btn" onclick="closeModal('roadModal')">LET'S GO</button>
   </div>
 </div>
+<div class="modal-overlay" id="demoEndModal" role="dialog" aria-modal="true" aria-labelledby="demoEndT">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="demoEndT">Like it? 🔥</div>
+    <div class="modal-sub">Make it real. A free family account takes about a minute: add your player, set a PIN, and their streak starts today.</div>
+    <button class="modal-save-btn" onclick="exitDemoNow(true)">CREATE FREE ACCOUNT</button>
+    <button onclick="exitDemoNow(false)" style="width:100%;background:none;border:none;color:var(--sub);font-size:13px;padding:10px;cursor:pointer">Not now</button>
+    <button onclick="closeModal('demoEndModal')" style="width:100%;background:none;border:none;color:var(--sub);font-size:13px;padding:4px 10px 10px;cursor:pointer">Keep exploring</button>
+  </div>
+</div>
 <div class="modal-overlay" id="rewardModal">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -1323,22 +1350,26 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 <div class="screen active" id="landing">
   <img class="landing-mark" src="/logo.png" alt="StreakFC">
   <h1 class="landing-logo">STREAKFC</h1>
-  <div class="landing-tagline">Train. Track. Dominate.</div>
+  <div class="landing-tagline">Get kids outside for touches</div>
 
-  <button type="button" class="path-card player-path" onclick="showPlayerPinEntry()">
-    <span class="path-card-icon" aria-hidden="true">⚽</span>
-    <span class="path-card-title">PLAYER LOGIN</span>
-    <span class="path-card-desc" id="playerPathDesc">Pick your name and enter your PIN. First time on this phone? Enter your team code from your coach, or a family code from a parent.</span>
-  </button>
+  <section class="lp-new" aria-labelledby="lpNewH">
+    <h2 class="lp-h" id="lpNewH">NEW HERE?</h2>
+    <ul class="lp-why">
+      <li><span aria-hidden="true">⚽</span> 10-20 minutes of touches a day</li>
+      <li><span aria-hidden="true">🔥</span> Streaks, XP and badges that make kids want to train</li>
+      <li><span aria-hidden="true">🏆</span> Challenges with friends, family and their team</li>
+    </ul>
+    <button type="button" class="lp-try" onclick="startDemo()">▶ TRY IT NOW<small>No sign-up. Tap around a demo player.</small></button>
+    <button type="button" class="lp-make" onclick="showParentAuth()">Ready? Create a free family account ›</button>
+  </section>
 
-  <div class="landing-divider">or</div>
-
-  <button type="button" class="path-card parent-path" onclick="showParentAuth()">
-    <span class="path-card-icon" aria-hidden="true">👋</span>
-    <span class="path-card-title">PARENT / COACH</span>
-    <span class="path-card-desc">New here? Start here. Create your family, add players, set PINs, and track progress.</span>
-  </button>
-  <button class="demo-link" onclick="startDemo()">👀 Just looking? Try the demo player</button>
+  <section class="lp-have" aria-labelledby="lpHaveH">
+    <h2 class="lp-h" id="lpHaveH">HAVE AN ACCOUNT?</h2>
+    <div class="lp-logins">
+      <button type="button" class="lp-login player" onclick="showPlayerPinEntry()"><span aria-hidden="true">⚽</span>PLAYER<small>Name + PIN, or a team code</small></button>
+      <button type="button" class="lp-login parent" onclick="showParentAuth()"><span aria-hidden="true">👋</span>PARENT / COACH<small>Email sign in</small></button>
+    </div>
+  </section>
   <div style="margin-top:18px;font-size:12px;color:var(--sub)"><a href="/privacy.html" style="color:var(--sub)">Privacy</a> · <a href="/terms.html" style="color:var(--sub)">Terms</a></div>
 </div>
 
@@ -1837,6 +1868,13 @@ function startDemo(orgKey) {
   setTimeout(() => startTour('demo', 1), 900);
 }
 function exitDemo() {
+  let had = false; try { had = !!JSON.parse(sessionStorage.getItem('sfc_demo_back') || '{}').player; } catch(e) {}
+  const m = document.getElementById('demoEndModal');
+  if (!had && m && !m.classList.contains('open')) { m.classList.add('open'); return; }
+  exitDemoNow(false);
+}
+function exitDemoNow(signup) {
+  if (signup) { try { sessionStorage.setItem('sfc_after_demo', '1'); } catch(e) {} }
   DEMO = false; document.body.classList.remove('demo-on');
   let back = {}; try { back = JSON.parse(sessionStorage.getItem('sfc_demo_back') || '{}'); sessionStorage.removeItem('sfc_demo'); sessionStorage.removeItem('sfc_demo_back'); } catch(e) {}
   if (back.player) localStorage.setItem('sfc_player', back.player); else localStorage.removeItem('sfc_player');
@@ -2349,6 +2387,7 @@ async function init() {
     if (k) return openKidLink(k[1].toUpperCase());
     if (j) { localStorage.setItem('sfc_join', j[1].toUpperCase()); if (!localStorage.getItem('sfc_session')) return openJoin(j[1].toUpperCase()); } }
   { const dm = /^#demo(?:=([a-z]+))?$/i.exec(hash); if (dm) { window.history.replaceState({}, '', window.location.pathname); return startDemo(dm[1]); } }
+  { let ad = null; try { ad = sessionStorage.getItem('sfc_after_demo'); sessionStorage.removeItem('sfc_after_demo'); } catch(e) {} if (ad && !localStorage.getItem('sfc_session')) return showParentAuth(); }
   if (hash.includes('access_token')) {
     const params = new URLSearchParams(hash.slice(1));
     saveSession({access_token: params.get('access_token'), refresh_token: params.get('refresh_token'), expires_in: params.get('expires_in')});
