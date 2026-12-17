@@ -426,6 +426,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .top-clock{font-size:11px;color:var(--sub)}
 .top-player{font-size:16px;font-weight:900;letter-spacing:.5px}
 .top-streak{font-size:12px;font-weight:700;color:var(--accent)}
+.home-prof{background:none;border:0;padding:2px 0 0;color:var(--sub);font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+.hw-bell{position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:10px;font-size:17px;line-height:1;padding:7px 10px;cursor:pointer;color:var(--text)}
+.hw-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center;box-sizing:border-box}
+.top-player{cursor:pointer}
 .play-btn{background:linear-gradient(135deg,#f97316,#fb923c);border:0;border-radius:10px;color:#fff;font-weight:900;font-size:13px;letter-spacing:1px;padding:9px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(249,115,22,.35)}
 .epa-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--sub);font-size:15px;cursor:pointer;z-index:2}
 .logout-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--sub);font-size:10px;padding:6px 10px;cursor:pointer;letter-spacing:1px}
@@ -1176,6 +1180,11 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 .hero-season .ss-foot{display:none}.hero-season .rk-mult{font-size:10px;margin-top:4px}
 .profile-avatar.home-avatar{width:84px;height:84px;margin:0 auto}
 .profile-avatar.home-avatar svg{width:72px;height:72px}
+.hero-season .ss-top,.hero-season .ss-track,.hero-season .rk-mult{display:none}
+#screen-home #snapRow,#screen-home #streakLine{display:none!important}
+.opt-more{margin-top:10px}.opt-more summary{list-style:none;cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:8px}.opt-more summary::-webkit-details-marker{display:none}
+.opt-more[open] summary{color:var(--text)}
+#screen-home.newbie #seasonCard,#screen-home.newbie #bonusHead,#screen-home.newbie #bonusBody{display:none!important}
 .streak-line{font-size:11px;color:var(--sub);line-height:1.4;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg3);border:1px dashed #f9731655}
 .streak-line b{color:var(--accent)}
 .streak-line.safe{border:1px solid #22c55e55}.streak-line.safe b{color:var(--green)}
@@ -1530,10 +1539,10 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
   <div class="top-bar">
     <div class="top-bar-left">
       <div class="top-clock" id="clockHome"></div>
-      <h1 class="top-player" id="appPlayerName"></h1>
+      <h1 class="top-player" id="appPlayerName" onclick="switchTab('profile')" title="Your profile"></h1>
       <div class="top-streak" id="appPlayerStreak"></div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center"><button class="play-btn" onclick="playToday()">▶ PLAY</button><button class="logout-btn" onclick="exitToPlayerSelect()" title="Switch player or go to the parent dashboard">↩ EXIT</button></div>
+    <div style="display:flex;gap:8px;align-items:center"><button type="button" class="hw-bell" id="hwBell" onclick="switchTab('teams')" aria-label="Homework" style="display:none">📋<span class="hw-badge" id="hwBadge"></span></button><button class="play-btn" onclick="playToday()">▶ PLAY</button><button class="logout-btn" onclick="exitToPlayerSelect()" title="Switch player or go to the parent dashboard">↩ EXIT</button></div>
   </div>
 
   <!-- App screens container -->
@@ -1547,6 +1556,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           <div class="home-hero-info">
             <div class="home-date" id="homeSubLabel"></div>
             <div class="home-name" id="homePlayerName"></div>
+            <button type="button" class="home-prof" onclick="switchTab('profile')">My profile ›</button>
             <div class="home-title" id="homeTitle" style="display:none"></div>
             <div class="home-tease" id="homeTease" style="display:none"></div>
           </div>
@@ -1563,13 +1573,10 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           <div class="touch-prog-row"><div class="touch-count" id="touchCount">0</div><div class="touch-label" id="touchLabel">TOUCHES TODAY</div></div>
           <div class="ms-bar" id="msBar"></div>
           <div class="today-hint" id="todayHint"></div>
-          <div class="streak-line" id="streakLine"></div>
-          <div id="hwRow"></div>
-          <div id="resumeRow"></div>
-          <div id="gameRow"></div>
-          <div id="miniRow"></div>
-          <div id="todayDone" style="display:none"></div>
           <div id="todayPre">
+          <button class="start-btn" id="startBtn" onclick="todayMain()"><b id="startLbl">▶ START</b><span id="startSub"></span></button>
+          <button class="rec-link rec-soft" id="recLink" onclick="todayAlt()" aria-label="Recovery day: start an easy session that keeps your streak"></button>
+          <details class="opt-more"><summary>⚙ Intensity · warm-up · cool-down</summary>
           <div class="diff-label" style="margin-top:14px">CHOOSE INTENSITY</div>
           <div class="diff-btns">
             <button id="diff-limited" class="diff-btn" onclick="setDifficulty('limited')">🌙 LIGHT</button>
@@ -1577,9 +1584,14 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
             <button id="diff-hustle" class="diff-btn" onclick="setDifficulty('hustle')">💪 HUSTLE</button>
           </div>
           <div class="rt-row" style="margin-top:12px"><button onclick="openRoutine('warm')">🔥 WARM-UP <span>+10 XP · ~4 min</span></button><button onclick="openRoutine('cool')">🧊 COOL-DOWN <span>+10 XP · ~4 min</span></button></div>
-          <button class="start-btn" id="startBtn" onclick="todayMain()"><b id="startLbl">▶ START</b><span id="startSub"></span></button>
-          <button class="rec-link rec-soft" id="recLink" onclick="todayAlt()" aria-label="Recovery day: start an easy session that keeps your streak"></button>
+          </details>
           </div>
+          <div class="streak-line" id="streakLine"></div>
+          <div id="hwRow"></div>
+          <div id="resumeRow"></div>
+          <div id="gameRow"></div>
+          <div id="miniRow"></div>
+          <div id="todayDone" style="display:none"></div>
         </div>
         <button class="bonus-head" id="bonusHead" onclick="toggleBonus()" aria-controls="bonusBody" aria-expanded="false"></button>
         <div id="bonusBody" style="display:none;flex-direction:column;gap:12px">
@@ -1598,8 +1610,6 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
           <button class="jg-save" onclick="saveJuggles()">✓ SAVE JUGGLES <span id="jgDay"></span></button>
         </div>
         </div>
-        <!-- My Week: tap a day for team practice / game -->
-        <div class="myweek-card" id="myWeek"></div>
       </div>
     </div>
 
@@ -1635,6 +1645,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
         <div class="week-chart" id="weekBars"></div>
         <div class="week-labels" id="weekLabels" style="display:flex;margin-top:6px"></div>
       </div>
+      <div class="myweek-card" id="myWeek" style="margin:0 16px 12px"></div>
       <div class="reward-card" id="rewardPick" style="display:none"></div>
       <div class="badges-card" id="goalsCard" style="display:none"></div>
       <div class="unlock-card" id="unlockCard" style="margin:0 16px 12px"></div>
@@ -1684,7 +1695,7 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
         </svg>
         <span>TEAMS</span>
       </button>
-      <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+      <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')" style="display:none">
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
           <circle cx="11" cy="8" r="4" stroke="#4a6080" stroke-width="1.5"/>
           <path d="M3 19c0-4 3.6-7 8-7s8 3 8 7" stroke="#4a6080" stroke-width="1.5" stroke-linecap="round"/>
@@ -1793,7 +1804,7 @@ let logModalState = {player:null, bmDone:new Set(), mvDone:new Set(), diff:'cons
 
 // ─── SUPABASE HELPER ──────────────────────────────────
 // ─── DEMO PLAYER: show the app to friends. Fake kid, nothing touches the server, nothing saves. ───
-let DEMO = false;
+let DEMO = false, DEMO_ORG = '';
 const DEMO_ID = 'demo-alex';
 function demoPlayerData() {
   const t = new Date(), d = n => { const x = new Date(t); x.setDate(x.getDate() - n); return localDate(x); };
@@ -1816,13 +1827,14 @@ function startDemo(orgKey) {
   currentPlayer = hydratePlayer(data);
   currentPlayer.lessons = lessons;
   currentPlayer.orgs = {'demo-trainer':{program:'Private 1:1', kind:'private', org:'demo', org_name:'Your Trainer', short:'Trainer', org_kind:'trainer', brand:{accent:'#a78bfa'}}};
-  const O = DEMO_ORGS[String(orgKey || '').toLowerCase()];
+  DEMO_ORG = String(orgKey || '').toLowerCase(); const O = DEMO_ORGS[DEMO_ORG];
   if (O) { currentPlayer.programs = [{id:O.id, name:`${O.short} · ${O.program}`, share:'all'}];
     currentPlayer.lessons = lessons.map(l => ({...l, program:O.id, program_name:O.program, org:O.id, org_name:O.org_name, short:O.short, brand:{accent:O.accent}}));
     currentPlayer.orgs = {[O.id]:{program:O.program, kind:O.kind, org:O.id, org_name:O.org_name, short:O.short, org_kind:O.org_kind, brand:{accent:O.accent}}}; }
   document.body.classList.add('demo-on');
   launchApp();
   showToast('Demo player: tap around, nothing saves', 'success');
+  setTimeout(() => startTour('demo', 1), 900);
 }
 function exitDemo() {
   DEMO = false; document.body.classList.remove('demo-on');
@@ -2968,7 +2980,7 @@ function renderHome() {
   renderSeasonCard();
 }
 // Hero avatar: real kit once unlocked, locked kit teaser before that
-function paintHomeAvatar(p, color) { paintHeroAvatar(document.getElementById('homeAvatar'), document.getElementById('homeTease'), p, color); }
+function paintHomeAvatar(p, color) { const el = document.getElementById('homeAvatar'); paintHeroAvatar(el, document.getElementById('homeTease'), p, color); if (el) { el.onclick = () => switchTab('profile'); el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Open your profile'); el.tabIndex = 0; } }
 function paintHeroAvatar(el, t, p, color) {
   const u = UNLOCKS.find(x => x.id === 'avatar'); if (!el || !t) return;
   if (hasUnlock(p.id, 'avatar') || !u) { el.classList.remove('av-locked'); paintAvatar(el, p, color); el.onclick = () => openAvatarEditor(); t.style.display = 'none'; return; }
@@ -3053,14 +3065,21 @@ function planAnnounce(p) {
   openEpaModal(pl.focus, 'New from your coach. Find it any time in Teams.');
   document.getElementById('epaSave').style.display = 'none';
 }
+// Home shows one "next up" item (homework lives behind the header icon): the academy challenge, then the program card, then game logging
+const NEXT_UP = ['chHome', 'progToday', 'gameRow'];
+function nextUp() { let shown = false; for (const id of NEXT_UP) { const el = document.getElementById(id); if (!el) continue; const has = el.innerHTML.trim() !== ''; el.style.display = has && !shown ? '' : 'none'; if (has) shown = true; } }
+let nextUpObs = null;
+function watchNextUp() { if (nextUpObs) return; nextUpObs = new MutationObserver(() => nextUp()); NEXT_UP.forEach(id => { const el = document.getElementById(id); if (el) nextUpObs.observe(el, {childList:true, subtree:true}); }); }
 function renderProgToday() {
   const p = currentPlayer, el = document.getElementById('progToday'); if (!p || !el) return;
+  document.getElementById('screen-home')?.classList.toggle('newbie', (p.sessions || 0) < 3); { const pb = document.querySelector('.play-btn'); if (pb && document.getElementById('screen-home')?.classList.contains('active')) pb.style.display = 'none'; } watchNextUp(); setTimeout(nextUp, 0);
   renderChHome();
   const today = localDate(), pr = progDaysOn(p, today), es = epaState(p), L = epaLog(p.id), T = L[today] || {}, miss = es && es.kind !== 'offseason' ? missedEpa(p)[0] : null;
   const wkKey = 'wk_' + weekDates(0)[0], dow = new Date().getDay(), due = es && es.kind !== 'offseason' && (dow >= 4 || dow === 0) && !((L[wkKey] || {}).weekly);
   const dueBtn = due ? `<button class="pt-btn due" style="width:100%;margin-top:8px" onclick="openForm('journal')">📝 EPA WEEKLY JOURNAL · ${dow === 0 ? 'DUE TODAY' : 'DUE SUNDAY'} +${JOURNAL_XP}</button>` : '';
   const hwOpen = openHomework(p), hwBtn = '', hwEl = document.getElementById('hwRow');
-  if (hwEl) hwEl.innerHTML = hwOpen.map(h => `<button class="hw-btn" style="--c:${(h.brand||{}).accent || '#a78bfa'}" onclick="switchTab('teams')"><b>📋 ${esc((h.short || h.org_name || '').toUpperCase())} HOMEWORK</b><span>${esc(h.hw)}</span></button>`).join('');
+  { const bell = document.getElementById('hwBell'), bd = document.getElementById('hwBadge'); if (bell) { bell.style.display = hwOpen.length ? '' : 'none'; bell.setAttribute('aria-label', hwOpen.length ? `Homework: ${hwOpen.length} to do` : 'Homework'); } if (bd) bd.textContent = hwOpen.length || ''; }
+  if (hwEl && false) hwEl.innerHTML = hwOpen.map(h => `<button class="hw-btn" style="--c:${(h.brand||{}).accent || '#a78bfa'}" onclick="switchTab('teams')"><b>📋 ${esc((h.short || h.org_name || '').toUpperCase())} HOMEWORK</b><span>${esc(h.hw)}</span></button>`).join('');
   const chal = planCallout(p, today);
   if (!pr.length && !miss && !due) { el.innerHTML = chal ? `<div class="prog-today" style="border-color:#2de0ea88">${chal}</div>` : hwBtn ? `<div class="prog-today">${hwBtn}</div>` : ''; return; }
   const epa = pr.find(x => x.id === 'epa'), c = (pr[0] || {color:'#2dd4bf'}).color;
@@ -3490,6 +3509,10 @@ const KID_TOUR = [
   {sel:'#bonusHead', t:'EXTRAS', d:'Juggles, pro games, stretches. Bonus XP whenever you want it.'},
   {sel:'#nav-crew', t:'YOUR CREW', d:'Battle your brothers and friends. Weekly challenges and squads 🏆'},
   {sel:'#nav-profile', t:'PROFILE', d:'Your XP, rank, badges and season path. Climb it all season.'}];
+const DEMO_TOUR = [
+  {sel:'#todayCard .touch-prog-row', t:'TODAY', d:'Touches for today. Hit the goal, keep the streak 🔥'},
+  {sel:'#startBtn', t:'HIT START', d:'The app runs the drills and the timer. Just follow along.'},
+  {sel:'#homeAvatar', t:'YOUR PROFILE', d:'Tap your avatar for XP, badges and your week.'}];
 const PARENT_TOUR = [
   {sel:'#portalBody .kid-card', t:'YOUR PLAYERS', d:'Streak, this week and XP for each kid. Tap ⋯ for their settings.'},
   {sel:'#portalBody [data-pch]', t:'APPROVALS', d:'Challenges and squads your kids ask to join show up here. Nothing happens until you say yes.'},
@@ -3509,14 +3532,14 @@ const EPA_PARENT_TOUR = [
   {sel:'#portalBody .kid-more', t:'PLAYER SETTINGS', d:'PIN, devices and program details for each player.'}];
 function tourSeen(k) { try { return localStorage.getItem(k) === '1'; } catch(e) { return true; } }
 function startTour(kind, force) {
-  if (DEMO || TOUR.on) return;
-  const kid = kind === 'kid' || kind === 'epa', pid = currentPlayer && currentPlayer.id;
-  const key = {kid:`sfc_tour_${pid}`, epa:`sfc_tour_epa_${pid}`, parent:'sfc_tour_parent', epaparent:'sfc_tour_epa_parent'}[kind];
-  if (!force && tourSeen(key)) return;
+  if ((DEMO && kind !== 'demo') || TOUR.on) return;
+  const kid = kind === 'kid' || kind === 'epa' || kind === 'demo', pid = currentPlayer && currentPlayer.id;
+  const key = {kid:`sfc_tour_${pid}`, demo:'sfc_tour_demo', epa:`sfc_tour_epa_${pid}`, parent:'sfc_tour_parent', epaparent:'sfc_tour_epa_parent'}[kind];
+  if (!force && kind !== 'demo' && tourSeen(key)) return;
   if (kind === 'epa') { if (typeof renderEPA === 'function') renderEPA(); switchTab('teams'); }
   else if (kid) { switchTab('home'); const sh = document.getElementById('screen-home'); if (sh) sh.scrollTop = 0; }
   const vis = x => { const e = document.querySelector(x.sel); return e && e.offsetParent !== null; };
-  TOUR.steps = ({kid:KID_TOUR, epa:EPA_TOUR, parent:PARENT_TOUR, epaparent:EPA_PARENT_TOUR})[kind].filter(vis);
+  TOUR.steps = ({kid:KID_TOUR, demo:DEMO_TOUR, epa:EPA_TOUR, parent:PARENT_TOUR, epaparent:EPA_PARENT_TOUR})[kind].filter(vis);
   if (kind === 'parent' && EPA_PARENT_TOUR.filter(vis).length) { TOUR.steps.splice(1, 0, EPA_PARENT_TOUR[0]); try { localStorage.setItem('sfc_tour_epa_parent', '1'); } catch(e) {} }
   if (!TOUR.steps.length) return;
   TOUR.on = true; TOUR.i = 0; TOUR.key = key; TOUR.kind = kind;
@@ -3534,7 +3557,7 @@ function tourShow() {
     Object.assign(h.style, {left:(r.left - pad) + 'px', top:(r.top - pad) + 'px', width:(r.width + pad * 2) + 'px', height:(r.height + pad * 2) + 'px'});
     const last = TOUR.i === TOUR.steps.length - 1, n = TOUR.steps.length;
     c.innerHTML = `<div class="tour-k">${TOUR.i + 1} / ${n}</div><div class="tour-t">${st.t}</div><div class="tour-d">${st.d}</div>
-      <div class="tour-btns"><button data-tskip class="tour-skip">${last ? '' : 'Skip'}</button><button class="tour-next">${last ? (TOUR.kind === 'kid' || TOUR.kind === 'epa' ? "LET'S GO ▶" : 'GOT IT') : 'NEXT ›'}</button></div>`;
+      <div class="tour-btns"><button data-tskip class="tour-skip">${last ? '' : 'Skip'}</button><button class="tour-next">${last ? (TOUR.kind === 'kid' || TOUR.kind === 'epa' || TOUR.kind === 'demo' ? "LET'S GO ▶" : 'GOT IT') : 'NEXT ›'}</button></div>`;
     const below = r.bottom + 16 + 190 < H;
     c.style.left = Math.max(12, Math.min(W - 12 - Math.min(340, W - 24), r.left + r.width / 2 - 170)) + 'px';
     c.style.top = below ? (r.bottom + pad + 14) + 'px' : ''; c.style.bottom = below ? '' : (H - r.top + pad + 14) + 'px';
@@ -3547,7 +3570,7 @@ function endTour(done) {
   const was = TOUR.on; TOUR.on = false; try { localStorage.setItem(TOUR.key, '1'); } catch(e) {}
   if (!was) return;
   if (TOUR.kind === 'kid' && epaState(currentPlayer) && !tourSeen(`sfc_tour_epa_${currentPlayer.id}`)) setTimeout(() => startTour('epa'), 400);
-  else if (TOUR.kind === 'kid' || TOUR.kind === 'epa') { switchTab('home'); const sh = document.getElementById('screen-home'); if (sh) sh.scrollTop = 0; setTimeout(chPopups, 500); }
+  else if (TOUR.kind === 'kid' || TOUR.kind === 'epa' || TOUR.kind === 'demo') { switchTab('home'); const sh = document.getElementById('screen-home'); if (sh) sh.scrollTop = 0; setTimeout(chPopups, 500); }
   else { const pb = document.getElementById('portalBody'); if (pb) pb.scrollTop = 0; }
 }
 // ─── STREAK REMINDERS (web push) ───
@@ -3619,7 +3642,7 @@ function chStarted(c) { return localDate() >= c.starts; }
 function chDemo() { const wk = weekDates(0)[0], R = [['Mateo','#f97316',6,1840,2],['Alex','#22c55e',5,1520,1],['Gabi','#a78bfa',5,1310,0],['Leo','#38bdf8',3,980,0],['Sofia','#facc15',2,720,0],['Kai','#ef4444',1,410,0]];
   CH.list = [{id:'founders', name:'Founders Challenge', blurb:'Every founding StreakFC kid, battling week by week. Most days trained wins. Resets every Monday.', starts:'2026-10-01', status:'joined', members:R.length}];
   const dd = n => { const d = new Date(); d.setDate(d.getDate() + n); return localDate(d); }, ms = dd(-4), me2 = dd(15), M = [['Mateo','#f97316',5,2640],['Alex','#22c55e',5,2310],['Gabi','#a78bfa',4,1980],['Leo','#38bdf8',3,1220],['Sofia','#facc15',2,760],['Kai','#ef4444',1,240]];
-  CH.list.unshift({id:'demo-msa', name:'MSA Winter Break Challenge', blurb:'Every MSA player. Most XP over the break wins.', starts:ms, ends:me2, org:'msa', scoring:'total', prize:'A prize from Coach James', status:'joined', members:M.length});
+  if (DEMO_ORG === 'msa') CH.list.unshift({id:'demo-msa', name:'MSA Winter Break Challenge', blurb:'Every EPA player is in. Most XP over the break wins.', starts:ms, ends:me2, org:'msa', scoring:'total', prize:'A prize from Coach James', status:'joined', members:M.length});
   CH.boards['demo-msa'] = {starts:ms, ends:me2, scoring:'total', rows:M.map(([n,c,d,x]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:0, age_group:'U11', me:n === 'Alex'})), last:null, week:wk};
   CH.boards.founders = {starts:'2026-10-01', rows:R.map(([n,c,d,x,t]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:t, streak:d, last_log:localDate(), age_group:'U10', me:n === 'Alex'})), last:{nickname:'Mateo', days:6, xp:2100, me:false}, week:wk}; }
 async function loadChallenges(force) {
@@ -3866,6 +3889,7 @@ async function saveParentChallenge(id, btn) {
 
 // ─── NAV ──────────────────────────────────────────────
 function switchTab(tab) {
+  { const pb = document.querySelector('.play-btn'); if (pb) pb.style.display = tab === 'home' ? 'none' : ''; }
   ['home','teams','profile','skills','crew'].forEach(t => {
     document.getElementById(`screen-${t}`).classList.toggle('active', t===tab);
     document.getElementById(`nav-${t}`).classList.toggle('active', t===tab);
