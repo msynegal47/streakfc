@@ -1804,7 +1804,7 @@ let logModalState = {player:null, bmDone:new Set(), mvDone:new Set(), diff:'cons
 
 // ─── SUPABASE HELPER ──────────────────────────────────
 // ─── DEMO PLAYER: show the app to friends. Fake kid, nothing touches the server, nothing saves. ───
-let DEMO = false;
+let DEMO = false, DEMO_ORG = '';
 const DEMO_ID = 'demo-alex';
 function demoPlayerData() {
   const t = new Date(), d = n => { const x = new Date(t); x.setDate(x.getDate() - n); return localDate(x); };
@@ -1827,13 +1827,14 @@ function startDemo(orgKey) {
   currentPlayer = hydratePlayer(data);
   currentPlayer.lessons = lessons;
   currentPlayer.orgs = {'demo-trainer':{program:'Private 1:1', kind:'private', org:'demo', org_name:'Your Trainer', short:'Trainer', org_kind:'trainer', brand:{accent:'#a78bfa'}}};
-  const O = DEMO_ORGS[String(orgKey || '').toLowerCase()];
+  DEMO_ORG = String(orgKey || '').toLowerCase(); const O = DEMO_ORGS[DEMO_ORG];
   if (O) { currentPlayer.programs = [{id:O.id, name:`${O.short} · ${O.program}`, share:'all'}];
     currentPlayer.lessons = lessons.map(l => ({...l, program:O.id, program_name:O.program, org:O.id, org_name:O.org_name, short:O.short, brand:{accent:O.accent}}));
     currentPlayer.orgs = {[O.id]:{program:O.program, kind:O.kind, org:O.id, org_name:O.org_name, short:O.short, org_kind:O.org_kind, brand:{accent:O.accent}}}; }
   document.body.classList.add('demo-on');
   launchApp();
   showToast('Demo player: tap around, nothing saves', 'success');
+  setTimeout(() => startTour('demo', 1), 900);
 }
 function exitDemo() {
   DEMO = false; document.body.classList.remove('demo-on');
@@ -3508,6 +3509,10 @@ const KID_TOUR = [
   {sel:'#bonusHead', t:'EXTRAS', d:'Juggles, pro games, stretches. Bonus XP whenever you want it.'},
   {sel:'#nav-crew', t:'YOUR CREW', d:'Battle your brothers and friends. Weekly challenges and squads 🏆'},
   {sel:'#nav-profile', t:'PROFILE', d:'Your XP, rank, badges and season path. Climb it all season.'}];
+const DEMO_TOUR = [
+  {sel:'#todayCard .touch-prog-row', t:'TODAY', d:'Touches for today. Hit the goal, keep the streak 🔥'},
+  {sel:'#startBtn', t:'HIT START', d:'The app runs the drills and the timer. Just follow along.'},
+  {sel:'#homeAvatar', t:'YOUR PROFILE', d:'Tap your avatar for XP, badges and your week.'}];
 const PARENT_TOUR = [
   {sel:'#portalBody .kid-card', t:'YOUR PLAYERS', d:'Streak, this week and XP for each kid. Tap ⋯ for their settings.'},
   {sel:'#portalBody [data-pch]', t:'APPROVALS', d:'Challenges and squads your kids ask to join show up here. Nothing happens until you say yes.'},
@@ -3527,14 +3532,14 @@ const EPA_PARENT_TOUR = [
   {sel:'#portalBody .kid-more', t:'PLAYER SETTINGS', d:'PIN, devices and program details for each player.'}];
 function tourSeen(k) { try { return localStorage.getItem(k) === '1'; } catch(e) { return true; } }
 function startTour(kind, force) {
-  if (DEMO || TOUR.on) return;
-  const kid = kind === 'kid' || kind === 'epa', pid = currentPlayer && currentPlayer.id;
-  const key = {kid:`sfc_tour_${pid}`, epa:`sfc_tour_epa_${pid}`, parent:'sfc_tour_parent', epaparent:'sfc_tour_epa_parent'}[kind];
-  if (!force && tourSeen(key)) return;
+  if ((DEMO && kind !== 'demo') || TOUR.on) return;
+  const kid = kind === 'kid' || kind === 'epa' || kind === 'demo', pid = currentPlayer && currentPlayer.id;
+  const key = {kid:`sfc_tour_${pid}`, demo:'sfc_tour_demo', epa:`sfc_tour_epa_${pid}`, parent:'sfc_tour_parent', epaparent:'sfc_tour_epa_parent'}[kind];
+  if (!force && kind !== 'demo' && tourSeen(key)) return;
   if (kind === 'epa') { if (typeof renderEPA === 'function') renderEPA(); switchTab('teams'); }
   else if (kid) { switchTab('home'); const sh = document.getElementById('screen-home'); if (sh) sh.scrollTop = 0; }
   const vis = x => { const e = document.querySelector(x.sel); return e && e.offsetParent !== null; };
-  TOUR.steps = ({kid:KID_TOUR, epa:EPA_TOUR, parent:PARENT_TOUR, epaparent:EPA_PARENT_TOUR})[kind].filter(vis);
+  TOUR.steps = ({kid:KID_TOUR, demo:DEMO_TOUR, epa:EPA_TOUR, parent:PARENT_TOUR, epaparent:EPA_PARENT_TOUR})[kind].filter(vis);
   if (kind === 'parent' && EPA_PARENT_TOUR.filter(vis).length) { TOUR.steps.splice(1, 0, EPA_PARENT_TOUR[0]); try { localStorage.setItem('sfc_tour_epa_parent', '1'); } catch(e) {} }
   if (!TOUR.steps.length) return;
   TOUR.on = true; TOUR.i = 0; TOUR.key = key; TOUR.kind = kind;
@@ -3552,7 +3557,7 @@ function tourShow() {
     Object.assign(h.style, {left:(r.left - pad) + 'px', top:(r.top - pad) + 'px', width:(r.width + pad * 2) + 'px', height:(r.height + pad * 2) + 'px'});
     const last = TOUR.i === TOUR.steps.length - 1, n = TOUR.steps.length;
     c.innerHTML = `<div class="tour-k">${TOUR.i + 1} / ${n}</div><div class="tour-t">${st.t}</div><div class="tour-d">${st.d}</div>
-      <div class="tour-btns"><button data-tskip class="tour-skip">${last ? '' : 'Skip'}</button><button class="tour-next">${last ? (TOUR.kind === 'kid' || TOUR.kind === 'epa' ? "LET'S GO ▶" : 'GOT IT') : 'NEXT ›'}</button></div>`;
+      <div class="tour-btns"><button data-tskip class="tour-skip">${last ? '' : 'Skip'}</button><button class="tour-next">${last ? (TOUR.kind === 'kid' || TOUR.kind === 'epa' || TOUR.kind === 'demo' ? "LET'S GO ▶" : 'GOT IT') : 'NEXT ›'}</button></div>`;
     const below = r.bottom + 16 + 190 < H;
     c.style.left = Math.max(12, Math.min(W - 12 - Math.min(340, W - 24), r.left + r.width / 2 - 170)) + 'px';
     c.style.top = below ? (r.bottom + pad + 14) + 'px' : ''; c.style.bottom = below ? '' : (H - r.top + pad + 14) + 'px';
@@ -3565,7 +3570,7 @@ function endTour(done) {
   const was = TOUR.on; TOUR.on = false; try { localStorage.setItem(TOUR.key, '1'); } catch(e) {}
   if (!was) return;
   if (TOUR.kind === 'kid' && epaState(currentPlayer) && !tourSeen(`sfc_tour_epa_${currentPlayer.id}`)) setTimeout(() => startTour('epa'), 400);
-  else if (TOUR.kind === 'kid' || TOUR.kind === 'epa') { switchTab('home'); const sh = document.getElementById('screen-home'); if (sh) sh.scrollTop = 0; setTimeout(chPopups, 500); }
+  else if (TOUR.kind === 'kid' || TOUR.kind === 'epa' || TOUR.kind === 'demo') { switchTab('home'); const sh = document.getElementById('screen-home'); if (sh) sh.scrollTop = 0; setTimeout(chPopups, 500); }
   else { const pb = document.getElementById('portalBody'); if (pb) pb.scrollTop = 0; }
 }
 // ─── STREAK REMINDERS (web push) ───
@@ -3637,7 +3642,7 @@ function chStarted(c) { return localDate() >= c.starts; }
 function chDemo() { const wk = weekDates(0)[0], R = [['Mateo','#f97316',6,1840,2],['Alex','#22c55e',5,1520,1],['Gabi','#a78bfa',5,1310,0],['Leo','#38bdf8',3,980,0],['Sofia','#facc15',2,720,0],['Kai','#ef4444',1,410,0]];
   CH.list = [{id:'founders', name:'Founders Challenge', blurb:'Every founding StreakFC kid, battling week by week. Most days trained wins. Resets every Monday.', starts:'2026-10-01', status:'joined', members:R.length}];
   const dd = n => { const d = new Date(); d.setDate(d.getDate() + n); return localDate(d); }, ms = dd(-4), me2 = dd(15), M = [['Mateo','#f97316',5,2640],['Alex','#22c55e',5,2310],['Gabi','#a78bfa',4,1980],['Leo','#38bdf8',3,1220],['Sofia','#facc15',2,760],['Kai','#ef4444',1,240]];
-  CH.list.unshift({id:'demo-msa', name:'MSA Winter Break Challenge', blurb:'Every MSA player. Most XP over the break wins.', starts:ms, ends:me2, org:'msa', scoring:'total', prize:'A prize from Coach James', status:'joined', members:M.length});
+  if (DEMO_ORG === 'msa') CH.list.unshift({id:'demo-msa', name:'MSA Winter Break Challenge', blurb:'Every EPA player is in. Most XP over the break wins.', starts:ms, ends:me2, org:'msa', scoring:'total', prize:'A prize from Coach James', status:'joined', members:M.length});
   CH.boards['demo-msa'] = {starts:ms, ends:me2, scoring:'total', rows:M.map(([n,c,d,x]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:0, age_group:'U11', me:n === 'Alex'})), last:null, week:wk};
   CH.boards.founders = {starts:'2026-10-01', rows:R.map(([n,c,d,x,t]) => ({id:'demo-'+n, nickname:n, color:c, days:d, week_xp:x, titles:t, streak:d, last_log:localDate(), age_group:'U10', me:n === 'Alex'})), last:{nickname:'Mateo', days:6, xp:2100, me:false}, week:wk}; }
 async function loadChallenges(force) {
