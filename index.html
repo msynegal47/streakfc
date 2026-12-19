@@ -1198,8 +1198,8 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
 .hero-season .ss-foot{display:none}.hero-season .rk-mult{font-size:10px;margin-top:4px}
 .profile-avatar.home-avatar{width:84px;height:84px;margin:0 auto}
 .profile-avatar.home-avatar svg{width:72px;height:72px}
-.hero-season .ss-top,.hero-season .ss-track,.hero-season .rk-mult{display:none}
-#screen-home #snapRow,#screen-home #streakLine{display:none!important}
+#screen-home.newbie .hero-season .ss-top,#screen-home.newbie .hero-season .ss-track,#screen-home.newbie .hero-season .rk-mult{display:none}
+#screen-home.newbie #snapRow,#screen-home.newbie #streakLine{display:none!important}
 .opt-more{margin-top:10px}.opt-more summary{list-style:none;cursor:pointer;text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:8px}.opt-more summary::-webkit-details-marker{display:none}
 .opt-more[open] summary{color:var(--text)}
 #screen-home.newbie #seasonCard,#screen-home.newbie #bonusHead,#screen-home.newbie #bonusBody{display:none!important}
@@ -3114,7 +3114,8 @@ let nextUpObs = null;
 function watchNextUp() { if (nextUpObs) return; nextUpObs = new MutationObserver(() => nextUp()); NEXT_UP.forEach(id => { const el = document.getElementById(id); if (el) nextUpObs.observe(el, {childList:true, subtree:true}); }); }
 function renderProgToday() {
   const p = currentPlayer, el = document.getElementById('progToday'); if (!p || !el) return;
-  document.getElementById('screen-home')?.classList.toggle('newbie', (p.sessions || 0) < 3); { const pb = document.querySelector('.play-btn'); if (pb && document.getElementById('screen-home')?.classList.contains('active')) pb.style.display = 'none'; } watchNextUp(); setTimeout(nextUp, 0);
+  document.getElementById('screen-home')?.classList.toggle('newbie', (p.sessions || 0) < 3);
+  { const om = document.querySelector('#todayPre .opt-more'); if (om && om.dataset.pid !== String(p.id)) { om.open = (p.sessions || 0) >= 3; om.dataset.pid = String(p.id); } } { const pb = document.querySelector('.play-btn'); if (pb && document.getElementById('screen-home')?.classList.contains('active')) pb.style.display = 'none'; } watchNextUp(); setTimeout(nextUp, 0);
   renderChHome();
   const today = localDate(), pr = progDaysOn(p, today), es = epaState(p), L = epaLog(p.id), T = L[today] || {}, miss = es && es.kind !== 'offseason' ? missedEpa(p)[0] : null;
   const wkKey = 'wk_' + weekDates(0)[0], dow = new Date().getDay(), due = es && es.kind !== 'offseason' && (dow >= 4 || dow === 0) && !((L[wkKey] || {}).weekly);
