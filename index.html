@@ -1462,8 +1462,8 @@ body.demo-on .top-bar{position:relative;padding-top:calc(env(safe-area-inset-top
     <div class="auth-logo">STREAKFC</div>
     <div class="auth-eyebrow">Player device setup</div>
     <h1 class="auth-title">Enter your team or family code</h1>
-    <div class="auth-desc"><b>Team code</b> (like NL-4BC1): your coach gives you this. <b>Family code</b>: a parent gets it from their dashboard. You only do this once on this phone.</div>
-    <input class="auth-input" id="pairInput" aria-label="Team or family code" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="NL-4BC1"
+    <div class="auth-desc"><b>Team code</b> (like TEAM-1234): your coach gives you this. <b>Family code</b>: a parent gets it from their dashboard. You only do this once on this phone.</div>
+    <input class="auth-input" id="pairInput" aria-label="Team or family code" type="text" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="TEAM-1234"
       style="text-align:center;font-size:24px;font-weight:900;letter-spacing:5px;text-transform:uppercase"
       oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9-]/g,'')" onkeydown="if(event.key==='Enter')pairDevice()">
     <button class="auth-btn" id="pairBtn" onclick="pairDevice()">CONNECT</button>
